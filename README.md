@@ -1,4 +1,6 @@
 # APEX 27 · World Series
+<img width="954" height="543" alt="image" src="https://github.com/user-attachments/assets/9b42448c-601e-4683-996f-e31ed8083962" />
+
 
 **[한국어로 플레이](https://harok7054-gif.github.io/Apex27/?lang=ko)　·　[Play in English](https://harok7054-gif.github.io/Apex27/?lang=en)　·　[PvP 대기실](https://harok7054-gif.github.io/Apex27/?lang=ko&pvp=1)　·　[English guide](README.en.md)**
 
