@@ -1,0 +1,386 @@
+[
+  {
+    "round": 1,
+    "clean": true,
+    "lap": 126.57550811767578,
+    "sectors": [
+      42.101295471191406,
+      56.734291076660156,
+      27.73992156982422
+    ],
+    "maxSpeed": 302.6815185546875,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 2,
+    "clean": true,
+    "lap": 142.25357055664062,
+    "sectors": [
+      56.52614212036133,
+      46.14459991455078,
+      39.582828521728516
+    ],
+    "maxSpeed": 304.0038146972656,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 3,
+    "clean": true,
+    "lap": 124.80074310302734,
+    "sectors": [
+      44.8309211730957,
+      30.94104766845703,
+      49.02876663208008
+    ],
+    "maxSpeed": 294.3397521972656,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 4,
+    "clean": true,
+    "lap": 135.34210205078125,
+    "sectors": [
+      53.553489685058594,
+      57.47335433959961,
+      24.315258026123047
+    ],
+    "maxSpeed": 298.196533203125,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 5,
+    "clean": true,
+    "lap": 133.10321044921875,
+    "sectors": [
+      38.46661376953125,
+      41.691200256347656,
+      52.945396423339844
+    ],
+    "maxSpeed": 320.9895935058594,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 6,
+    "clean": true,
+    "lap": 134.43121337890625,
+    "sectors": [
+      53.475364685058594,
+      49.32082748413086,
+      31.635021209716797
+    ],
+    "maxSpeed": 321.19158935546875,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 7,
+    "clean": true,
+    "lap": 105.59392547607422,
+    "sectors": [
+      34.05253601074219,
+      32.66101837158203,
+      38.880374908447266
+    ],
+    "maxSpeed": 301.8587341308594,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 2,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 8,
+    "clean": true,
+    "lap": 118.0622787475586,
+    "sectors": [
+      34.494232177734375,
+      53.35419845581055,
+      30.213850021362305
+    ],
+    "maxSpeed": 220.09017944335938,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 9,
+    "clean": true,
+    "lap": 122.66462707519531,
+    "sectors": [
+      33.45970153808594,
+      44.95243835449219,
+      44.25248718261719
+    ],
+    "maxSpeed": 301.3836364746094,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 10,
+    "clean": true,
+    "lap": 137.230712890625,
+    "sectors": [
+      43.39208221435547,
+      59.60039138793945,
+      34.23823547363281
+    ],
+    "maxSpeed": 307.5592956542969,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 11,
+    "clean": true,
+    "lap": 101.435791015625,
+    "sectors": [
+      26.8273868560791,
+      41.476131439208984,
+      33.13227844238281
+    ],
+    "maxSpeed": 291.0094299316406,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 2,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 12,
+    "clean": true,
+    "lap": 144.80923461914062,
+    "sectors": [
+      42.18831253051758,
+      65.82238006591797,
+      36.79853820800781
+    ],
+    "maxSpeed": 315.9175720214844,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 13,
+    "clean": true,
+    "lap": 116.9057846069336,
+    "sectors": [
+      41.8951301574707,
+      44.77741241455078,
+      30.233243942260742
+    ],
+    "maxSpeed": 283.7149353027344,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 14,
+    "clean": true,
+    "lap": 110.2468490600586,
+    "sectors": [
+      36.302650451660156,
+      36.70193862915039,
+      37.24225997924805
+    ],
+    "maxSpeed": 316.3954772949219,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 2,
+    "passes": 14,
+    "seconds": 300
+  },
+  {
+    "round": 15,
+    "clean": true,
+    "lap": 154.0426025390625,
+    "sectors": [
+      48.49656677246094,
+      60.900028228759766,
+      44.6460075378418
+    ],
+    "maxSpeed": 276.3639831542969,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 16,
+    "clean": true,
+    "lap": 139.78192138671875,
+    "sectors": [
+      49.51592254638672,
+      55.7028923034668,
+      34.563106536865234
+    ],
+    "maxSpeed": 320.52923583984375,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 17,
+    "clean": true,
+    "lap": 134.11114501953125,
+    "sectors": [
+      50.481117248535156,
+      49.11465072631836,
+      34.515380859375
+    ],
+    "maxSpeed": 301.2695007324219,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 18,
+    "clean": true,
+    "lap": 133.5264892578125,
+    "sectors": [
+      41.664188385009766,
+      53.510345458984375,
+      38.35194778442383
+    ],
+    "maxSpeed": 275.3517150878906,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 19,
+    "clean": true,
+    "lap": 142.28005981445312,
+    "sectors": [
+      42.132835388183594,
+      51.45115661621094,
+      48.696075439453125
+    ],
+    "maxSpeed": 319.70159912109375,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 20,
+    "clean": true,
+    "lap": 111.22470092773438,
+    "sectors": [
+      37.6279182434082,
+      45.15446090698242,
+      28.442319869995117
+    ],
+    "maxSpeed": 318.11578369140625,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 2,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 21,
+    "clean": true,
+    "lap": 108.16596984863281,
+    "sectors": [
+      29.45074462890625,
+      55.152915954589844,
+      23.562313079833984
+    ],
+    "maxSpeed": 301.1614685058594,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 2,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 22,
+    "clean": true,
+    "lap": 130.15444946289062,
+    "sectors": [
+      39.31947708129883,
+      46.42920684814453,
+      44.405757904052734
+    ],
+    "maxSpeed": 324.3700866699219,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  },
+  {
+    "round": 23,
+    "clean": true,
+    "lap": 131.9141082763672,
+    "sectors": [
+      50.9005126953125,
+      41.988765716552734,
+      39.02483367919922
+    ],
+    "maxSpeed": 292.927978515625,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 12,
+    "seconds": 300
+  },
+  {
+    "round": 24,
+    "clean": true,
+    "lap": 124.13713836669922,
+    "sectors": [
+      29.71893882751465,
+      45.17204666137695,
+      49.24615478515625
+    ],
+    "maxSpeed": 319.2315368652344,
+    "pitStops": 1,
+    "pitErrors": 0,
+    "gridMinLaps": 1,
+    "passes": 11,
+    "seconds": 300
+  }
+]
