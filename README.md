@@ -1,109 +1,71 @@
 # APEX 27 · World Series
 
-2027년 24개 그랑프리를 달리는 1인용 3D 레이싱 게임이다. Unreal Engine 5.6용 C++ 프로젝트와 바로 열 수 있는 브라우저 실행판을 함께 제공한다. 두 버전은 같은 C++ 물리·AI·트랙·기록·메뉴 코드를 쓴다. 화면 출력, 입력 장치, 저장 위치는 플랫폼별로 분리했다.
+**[한국어로 플레이](https://harok7054-gif.github.io/Apex27/?lang=ko)　·　[Play in English](https://harok7054-gif.github.io/Apex27/?lang=en)　·　[PvP 대기실](https://harok7054-gif.github.io/Apex27/?lang=ko&pvp=1)　·　[English guide](README.en.md)**
 
-**먼저 달려 보려면** [Play/Apex27.html](Play/Apex27.html)을 Chrome 또는 Edge로 연다. 오른쪽 위 **한국어**를 누른 다음 **연습 시작**을 선택한다. 다섯 개의 빨간 불이 꺼지면 W를 누른다. 처음에는 조향과 제동 보조가 켜져 있다. A와 D로 차선을 옮기고 직선에서 가속 중 Space를 눌러 부스트를 쓴다.
+2027 시즌 24개 서킷을 달리는 3D 포뮬러 레이싱 게임입니다. 설치나 회원가입 없이 브라우저에서 열 수 있습니다. PC와 가로 화면 휴대폰을 지원합니다.
 
-**검증 범위**는 Windows에서 컴파일한 독립 C++ 코어, 배포 HTML의 WebAssembly, 브라우저의 WebGL 화면과 입력이다. 제작 PC에 Unreal Editor와 UnrealBuildTool이 없어 Unreal 전용 모듈의 컴파일·실행, Windows 및 Android 패키징, 실물 휴대폰의 멀티터치와 센서는 확인하지 못했다. HTML은 WebGL 2 실행판이다. Unreal 실행은 아래 별도 절차를 따른다.
+## 첫 바퀴 달리기
 
-- [차량 물리와 4대 역학](PHYSICS.md)
-- [2027 일정, 선수 명단, 서킷·섹터별 근거와 한계](Data/SOURCES.md)
-- [라운드별 시뮬레이션 결과](Tests/telemetry.json)
+1. 위 링크를 열고 **연습**에서 서킷과 차량을 고르세요.
+2. **연습 시작**을 누르고 빨간 출발등이 꺼지면 **W** 또는 오른쪽 **가속**을 누르세요.
+3. 처음에는 조향과 제동 보조가 켜져 있습니다. 직선에서는 부스트를 쓰고, 추월할 때는 좌우로 차선을 바꿔 보세요.
 
-## 플레이 방법
+차고와 대기실의 **한국어 / EN** 버튼으로 언어를 바꿀 수 있습니다. 차고에서 서킷 이름이나 미니맵을 누르면 전체 일정이 열립니다.
 
-|기능|PC|모바일 · 가로 화면|
-|---|---|---|
-|가속 · 제동|W · S 또는 ↑ · ↓|오른쪽 가속 · 제동|
-|좌우 조향|A · D 또는 ← · →|왼쪽 조이스틱, 방향키 또는 기기 기울기|
-|부스트|가속 중 Space 또는 왼쪽 Shift|오른쪽 부스트를 누르고 유지하면 가속도 함께 적용|
-|피트 예약 · 취소|P|피트 버튼|
-|다음 타이어|T|피트 옆 컴파운드 이름|
-|카메라|C|시점 버튼|
-|일시정지 · 계속|Esc, Unreal에서는 Tab도 사용 가능|위쪽 II 버튼|
-|재도전|R|일시정지 → 다시 시작 또는 결과 → 재도전|
-|모드 선택|차고에서 숫자 1 · 2 · 3|왼쪽 모드 탭|
-|시작|Enter|붉은 시작 버튼|
+| 모드 | 할 수 있는 일 |
+| --- | --- |
+| 연습 | 혼자 또는 AI 5·11·21대와 주행하고 피트스톱을 연습합니다. |
+| 스토리 | 팀과 드라이버를 선택해 바레인부터 아부다비까지 24라운드에 도전합니다. |
+| 타임어택 | 닉네임으로 한 랩 또는 3랩 합산 기록에 도전합니다. 서킷과 종목별 상위 10개 기록은 현재 기기에 보관됩니다. |
+| [온라인 PvP](https://harok7054-gif.github.io/Apex27/?pvp=1&lang=ko) | 2~6명이 초대 방에서 5분, 10분 또는 20분 동안 달립니다. 종료 시 주행거리가 가장 긴 사람이 우승합니다. |
 
-주행 중에는 추적·온보드·높은 추적 시점을 순환한다. 설정에서는 시점, 보조 강도, 소리, 터치 버튼, 조향 방식을 바꿀 수 있다. UI는 한글과 영어를 전환한다. 고유명사와 일부 레이싱 약자는 영문으로 표시한다.
+## 친구와 경기하기
 
-**연습**에서는 서킷 카드의 지도나 이름을 눌러 전체 일정을 열 수 있다. 오른쪽 화살표로 코스를 순서대로 바꿀 수도 있다. 단독, AI 5대, 11대, 21대 중 하나를 고르고 팀·선수·난이도·타이어를 정한다. 연습은 끝나는 시간이 없으며 일시정지 메뉴에서 베스트 랩을 보고 차고로 나간다.
+1. **PvP**에서 닉네임과 차량, 맵, 시간, 타이어를 고르고 **방 만들기**를 누르세요.
+2. **링크 복사**로 친구를 초대하거나 8자리 방 코드를 알려 주세요. 친구는 닉네임을 확인하고 **참가**를 누릅니다.
+3. 모두 **준비**를 누르면 방장의 **경기 시작** 버튼이 활성화됩니다. 참가자나 설정이 바뀌면 모두 다시 준비합니다.
+4. 결과 화면에서 방장이 **다음 경기 준비**를 누르면 같은 방에서 다시 달릴 수 있습니다.
 
-**스토리**는 바레인부터 아부다비까지 22대가 출전하는 챔피언십이다. 첫 경기를 마치면 그 시즌의 팀·선수·난이도가 고정된다. 매 라운드 5분, 10분, 20분 중 하나를 고른다. 카운트다운 종료부터 시간이 흐른다. 시간이 끝나는 순간 총 주행거리순으로 순위를 정하고 1~10위에 25·18·15·12·10·8·6·4·2·1점을 지급한다. 동점은 명단 순으로 표시한다. 다음 라운드와 포인트가 기기에 저장된다. 경기 중 차고로 나가면 진행 중인 경기는 처음부터 다시 시작한다. 시즌 초기화는 확인 화면을 거치며 타임어택 기록은 유지한다.
+방장의 브라우저가 경기를 진행합니다. 방장을 포함해 모두 창을 열어 두세요. 방장이 나가면 경기가 종료됩니다. 초대 링크는 함께 달릴 사람에게만 공유하세요. WebRTC 연결과 개인정보에 관한 [상세 안내](GUIDE.ko.md#친구와-pvp-대전)를 확인할 수 있습니다.
 
-**타임어택**에서는 닉네임 옆 수정을 누르고 한 랩 최단 시간 또는 3랩 합산을 고른다. 닉네임은 UTF-8로 31바이트까지 입력할 수 있다. 브라우저 입력창은 최대 20자다. 결승선 100 m 전에서 움직이는 상태로 출발하며 첫 선 통과 시 계측을 시작한다. 세 구간을 순서대로 통과해야 랩이 인정된다. 피트 이용 또는 큰 벽 충돌로 랩이 무효가 되면 해당 도전은 순위표에 등록되지 않는다. 서킷 및 종목별로 10위까지 닉네임·시간·출발 타이어·팀·드라이버 약자를 저장하고 새 기록을 강조한다. 같은 시간은 먼저 등록된 기록이 위에 남는다.
+## 조작
 
-## 주행과 피트
+| 동작 | 키보드 | 모바일 |
+| --- | --- | --- |
+| 가속 · 제동 | W · S 또는 ↑ · ↓ | 오른쪽 가속 · 제동 |
+| 조향 | A · D 또는 ← · → | 왼쪽 조이스틱, 방향키 또는 기기 기울기 |
+| 부스트 | 가속 중 Space 또는 왼쪽 Shift | 오른쪽 부스트 |
+| 피트 예약 · 다음 타이어 | P · T | 피트 · 타이어 버튼 |
+| 시점 전환 | C | 시점 버튼 |
+| 일시정지 · 재도전 | Esc · R | 일시정지 메뉴 |
 
-- 입문·중급·전문가 난이도는 AI 목표 속도를 바꾼다. 보조 설정은 난이도와 별개다. **조향 + 제동**은 가속과 추월 위치를 운전자가 정하고 코너 감속을 돕는다. **조향 보조**에서는 코너 전에 직접 감속해야 한다. **수동**에서는 직접 조향과 제동을 담당한다.
-- 화면 왼쪽 위는 내 순위와 인접 차량, 오른쪽 위는 현재 랩 및 최고 기록과 S1·S2·S3 기록이다. 미니맵의 흰 원이 내 차다. 하단 중앙은 속도·단수·ERS, 타이어 패널은 현재 컴파운드·온도·잔여 수명·손상을 보여준다. 피트 옆 타이어 버튼은 **다음 교체 타이어**다.
-- P로 정비를 예약하고 T로 교체할 타이어를 정한다. 피트 진입선을 이미 지나쳤다면 다음 바퀴에 들어간다. 진입 전 감속하고 분리된 피트 경로로 자동 조향한다. 게임 내 제한은 모나코·캐나다·싱가포르 60 km/h, 나머지 80 km/h다. 박스에 정차하면 2.6~6.8초 동안 타이어 교체와 수리를 진행하고 막대가 차면 재출발한다. 출구에서 직접 운전을 이어간다.
-- 소프트는 빠른 접지와 높은 마모, 미디엄은 중간 특성, 하드는 긴 수명이 특징이다. 날카로운 코너에서 반복적으로 한계까지 조향하면 온도와 마모가 빨리 올라간다. 마모가 심하면 최고속과 코너 접지력이 함께 떨어진다.
+PvP에서는 Esc로 기권 여부를 확인하며 경기 시간은 계속 흐릅니다. 휴대폰 조향 방식은 **설정 → 조향 방식**에서 변경합니다.
 
-## 휴대폰에서 사용하기
+## 2027 서킷
 
-휴대폰을 가로로 돌리고 **설정 → 조향 방식**에서 조이스틱·방향키·기기 기울기를 바꾼다. 가속과 조향을 서로 다른 손가락으로 조작할 수 있다. 가속과 부스트를 동시에 누르기 어려울 때는 부스트만 눌러도 된다. 기울기 모드에서는 편안한 자세에서 **기울기 보정**을 누른다. 센서가 없는 기기에서는 방향키를 함께 쓸 수 있다.
+색으로 섹터를 구분하고 흰 점으로 출발선을 표시했습니다. 날짜는 개최지 기준입니다.
 
-브라우저 실행판은 별도 서버 없이 한 파일로 구성했다. 휴대폰의 파일 미리보기 앱에서는 스크립트가 실행되지 않을 수 있다. 그 경우 같은 HTML을 본인이 관리하는 HTTPS 환경에서 열거나 Android 빌드를 사용한다. 센서 입력은 보안 연결, 브라우저 권한과 기기 지원에 따라 달라진다. 일반 HTTP로 연결한 다른 기기에서는 조이스틱이나 방향키를 권장한다. 터치 버튼이 보이지 않으면 설정에서 터치를 켠다.
+[![24개 그랑프리 일정과 서킷별 랩 길이, 세 섹터 지도](Data/season.svg)](Data/SOURCES.md)
 
-## Unreal Engine에서 실행하기
+[시즌 데이터와 출처](Data/SOURCES.md) · [4대 역학 및 차량 물리](PHYSICS.md) · [조작과 피트 전략, Unreal 실행법](GUIDE.ko.md)
 
-Windows에서 Unreal Engine 5.6, Visual Studio 2022의 C++ 게임 개발 도구와 Windows SDK가 필요하다. [Epic의 개발 환경 안내](https://dev.epicgames.com/documentation/en-us/unreal-engine/setting-up-your-development-environment-for-cplusplus-in-unreal-engine?application_version=5.6)와 [프로젝트 빌드 안내](https://dev.epicgames.com/documentation/en-us/unreal-engine/compiling-game-projects-in-unreal-engine-using-cplusplus?application_version=5.6)를 참고한다.
+## 개발과 업데이트
 
-압축을 풀고 `Apex27.uproject`가 들어 있는 폴더에서 PowerShell을 연다. 기본 설치 위치는 레지스트리 또는 `C:\Program Files\Epic Games\UE_5.6`에서 찾는다.
+- 웹은 C++ 주행 코어를 WebAssembly로 빌드하고 WebGL 2로 그립니다. [Play/Apex27.html](Play/Apex27.html)을 내려받으면 싱글 플레이는 오프라인에서도 가능합니다.
+- [Unreal Engine 5.6 프로젝트](Apex27.uproject)는 같은 주행 코어와 차량 메시를 사용합니다. UE의 PvP 메뉴는 웹 대기실을 엽니다. [Windows 빌드 절차](GUIDE.ko.md#unreal-engine에서-실행하기)를 참고하세요.
+- 차량 도장과 타이어에 서로 다른 광택을 적용했습니다. [웹 셰이더](Tools/Finish.frag)와 [언리얼 머티리얼 생성기](Tools/material.py)를 각각 수정할 수 있습니다.
 
-```powershell
-.\Unreal.ps1 -Mode Check
-.\Unreal.ps1 -Mode Play
+소스 수정 후 Python 3.7 이상, Zig 0.13.0, Node.js 18 이상이 설치된 환경에서 다음 명령을 실행하세요. Zig가 PATH에 없으면 환경변수 `ZIG`에 실행 파일 경로를 지정합니다.
+
+```sh
+python Tools/release.py
+git status
 ```
 
-엔진이 다른 위치에 있다면 설치 폴더를 지정한다.
+이 명령은 서킷과 안내 지도를 갱신하고 웹 실행판을 빌드한 뒤 자동 시험을 수행합니다. 변경 사항을 확인하고 수정한 소스와 `Play/Apex27.html`, `docs/index.html`을 함께 커밋하세요. `main`에 푸시하면 [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site)가 `/docs`에서 같은 주소로 배포합니다.
 
-```powershell
-.\Unreal.ps1 -Mode Play -EngineRoot "D:\Epic\UE_5.6"
-```
+[개발 가이드](GUIDE.ko.md#코드-구조) · [테스트 결과](Tests/telemetry.json) · [문제 제보](https://github.com/harok7054-gif/Apex27/issues)
 
-- `Check`는 에디터 및 빌드 스크립트 경로만 검사한다. `Play`는 에디터 타깃을 컴파일하고, 첫 실행 때 내장 PythonScriptPlugin으로 양면 버텍스 컬러 머티리얼을 만든 뒤 `-game` 창으로 실행한다. 게임 자체는 Python 설치나 네트워크를 요구하지 않는다.
-- `Editor` 모드는 같은 준비 후 에디터를 연다. Play 메뉴에서 Standalone Game을 권장한다. PIE에서 Esc가 에디터 재생을 끝내는 경우 Tab을 사용한다.
-- `Win64`와 `Android` 모드는 RunUAT를 통해 `Builds` 아래에 Development 패키지를 만든다. Android는 UE 5.6과 호환되는 SDK·NDK·JDK와 플랫폼 지원 도구가 필요하다. Android 빌드는 가로 화면, ARM64, ASTC로 구성했다. iOS는 가로 화면 설정을 넣었으며 별도 Mac 빌드·서명 환경이 필요하다.
-- 시작 맵은 엔진의 `/Engine/Maps/Entry`다. 실행 시 게임 모드가 C++로 월드·차량·카메라와 HUD를 만든다. 에디터에서 재생 전 맵이 비어 보이는 것이 정상이다. 프로젝트를 직접 열 때 생성 머티리얼이 없으면 엔진 기본 머티리얼로 대체한다.
-- `Tools/material.py`가 만드는 파일은 `Content/ApexAssets/M_ApexVertex.uasset`이다. 머티리얼 생성에 실패하면 `Saved/Logs/Apex27.log`에서 PythonScriptPlugin과 자산 저장 오류를 확인한다. 빌드에 쓰는 [Procedural Mesh Component](https://dev.epicgames.com/documentation/unreal-engine/API/Plugins/ProceduralMeshComponent?application_version=5.6)는 프로젝트에서 활성화했다.
+비공식 독립 프로젝트입니다. 경기장과 차량은 자체 제작한 3D 모델이며 고저차, 피트 동선과 일부 섹터 위치는 근사치입니다. 공개 웹 빌드와 독립 C++ 코어를 시험했습니다. Unreal 전용 빌드와 실물 휴대폰 센서는 추가 검증이 필요합니다.
 
-## 기록과 복구
-
-Unreal 버전은 프로젝트 저장 디렉터리의 `SaveGames/Apex27-0.sav`, `Apex27-1.sav`에 번갈아 저장한다. 브라우저는 해당 출처의 로컬 저장소 `apex27.v3.0`, `apex27.v3.1`을 쓴다. 두 버전의 저장소는 서로 독립적이다. 브라우저에서 파일의 위치, 출처 또는 프로필이 바뀌거나 사이트 데이터를 지우면 예전 기록이 보이지 않을 수 있다.
-
-저장할 때 버전과 순번, FNV-1a 검증값을 기록한다. 불러올 때 길이, 버전, 검증값, 닉네임 인코딩, 옵션 범위, 순위 정렬을 확인한다. 손상된 슬롯은 건너뛰고 유효한 최신 저장본을 연다. 둘 다 손상됐으면 기본값을 사용하고 화면에 경고한다. 저장 오류가 나면 현재 세션의 상태는 유지한다. 로컬 검증값은 우발적인 손상을 감지하는 용도다.
-
-## 코드 구조
-
-|위치|담당|
-|---|---|
-|`Source/Apex27/Core/Physics.h`|동역학, 공력, ERS, 온도·마모, 충돌 손상|
-|`Source/Apex27/Core/Track.h`, `Routes.inl`|팀·드라이버, 곡률, 권장 속도, 24개 코스 좌표|
-|`Source/Apex27/Core/Race.h`|경기 시계, AI, 추월·충돌, 피트, 섹터 및 랩|
-|`Source/Apex27/Core/Profile.h`|세션 전환, 순위표, 시즌 진행, 저장 검증|
-|`Source/Apex27/Core/Mesh.h`, `World.h`|차량, 바퀴, 카메라, 트랙, 시설의 3D 메시|
-|`Source/Apex27/Core/Screens.h`, `Language.h`|메뉴, HUD, 터치 영역과 한국어 표시|
-|`Source/Apex27/ApexGameMode.cpp`|Unreal의 메시 업로드, 카메라, 터치·키보드·센서, Slate 닉네임 입력, 오디오, 파일 저장|
-|`Tools/Web.cpp`, `Player.js`, `Player.html`|같은 코어를 WebAssembly, WebGL 2, Web Audio에 연결|
-|`Data/circuits.json`, `Tools/routes.py`|좌표 데이터와 C++ 변환기|
-
-## 재빌드와 시험
-
-배포한 HTML로 바로 시험하려면 Node.js에서 `node Tests/player.js`를 실행한다. 소스에서 HTML을 다시 만들려면 Python 3.7 이상, Zig 0.13.0과 Node.js를 사용한다. Zig를 PATH에 두거나 `ZIG` 환경변수에 실행 파일 경로를 지정한다. Unreal 빌드에는 이 세 도구가 필요하지 않다.
-
-```powershell
-python Tools/routes.py
-python Tools/build.py
-node Tests/player.js
-python Tools/build.py --test
-zig c++ -std=c++20 -O2 -I Source/Apex27/Core Tests/native.cpp -o Tools/cache/native.exe
-.\Tools\cache\native.exe
-```
-
-- `Tests/player.js`는 배포 HTML에서 실제 WebAssembly를 읽어 메뉴 전환, 메시 좌표, 닉네임, 단일 랩 및 3랩, 재도전, 손상된 저장본 복구, 터치 페달과 시즌 재개를 검사한다.
-- `Tests/drive.cpp`와 `Tests/drive.js`는 보조 조향·제동을 켜고 각 트랙에서 단독 완주, 피트 정비, AI 21대와 5분 주행을 수행한다. 바레인에서 10분과 20분도 검사한다. 결과는 `Tests/telemetry.json`에 기록한다.
-- `Tests/native.cpp`는 별도의 Windows C++ 실행 파일에서 물리, 충돌, 에너지, 순위표, 24라운드 진행과 지오메트리를 확인한다. Unreal 전용 모듈을 검증하는 시험은 별도로 필요하다.
-
-설치된 엔진 없이 게임 규칙을 시험하기 위해 WebAssembly 실행판을 추가했다. 지형과 피트레인, 팀 도색은 자체 제작한 간략한 3D 모델이다. 공식 시즌 데이터 및 과거 계측을 바탕으로 한 근사치의 범위는 [시즌 자료](Data/SOURCES.md)에 정리했다.
+서킷 데이터에 [Tomislav Bacinger의 MIT 라이선스](Data/CIRCUITS-LICENSE.txt), 온라인 연결에 [PeerJS 1.5.5의 MIT 라이선스](Tools/vendor/PEERJS-LICENSE.txt)가 적용됩니다.
