@@ -24,7 +24,7 @@ function commit(){
 function visible(s){assert(draw().includes(s),s+' missing in '+lines.join('/'));}
 w.initGame(0,0);
 visible('START PRACTICE');
-click(930,52);visible('연습 시작');click(930,52);visible('START PRACTICE');
+click(930,52);visible('연습 시작');visible('바레인');visible('월드 시리즈     /     2027');click(930,52);visible('START PRACTICE');
 const meshCount=w.makeMesh(2,6,1,1);
 const sample=new Float32Array(w.memory.buffer,w.mesh(),meshCount*7);
 assert(meshCount>1000&&sample.some((n,i)=>i%7===0&&n>2.4));

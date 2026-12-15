@@ -11,7 +11,12 @@ const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let keys=new Set(),pressed=new Map();
 const params=new URLSearchParams(location.search);
 const lang=(ko,en)=>w.locale()?ko:en;
-function localize(){
+function localize(changed=false){
+ if(changed&&params.has('lang')&&location.protocol.startsWith('http')){
+   const url=new URL(location.href);
+   url.searchParams.set('lang',w.locale()?'ko':'en');
+   try{history.replaceState(null,'',url);}catch{}
+ }
  document.documentElement.lang=w.locale()?'ko':'en';
  ui.setAttribute('aria-label',lang('APEX 27 레이싱 게임','APEX 27 racing game'));
  el('nameTitle').textContent=lang('타임어택 닉네임','Time attack nickname');
@@ -257,7 +262,7 @@ function sensor(){
  else listen();
 }
 function afterAction(action=0){
- if(document.documentElement.lang!==(w.locale()?'ko':'en'))localize();
+ if(document.documentElement.lang!==(w.locale()?'ko':'en'))localize(true);
  const request=w.menuRequest();
  if(request===1)online.open();
  if(request===2)online.askExit();
@@ -279,7 +284,8 @@ function events(){
  addEventListener('resize',resize);
  addEventListener('keydown',e=>{
     if(el('editor').open||el('pitwall').open)return;
-    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
+    // The same keystroke can open a dialog. Suppress its default text insertion or dismissal.
+    if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Digit4','Escape'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
     sound();keys.add(e.code);w.keyboard(e.keyCode);afterAction(e.code==="KeyP"?16:e.code==="KeyT"?17:0);
  });
@@ -330,7 +336,7 @@ try{
  document.addEventListener('visibilitychange',()=>hiddenAt=document.hidden?performance.now():0);
  setInterval(()=>{
    if(!hiddenAt||!online.racing())return;
-   const now=performance.now();let dt=Math.min(2,(now-hiddenAt)/1000);hiddenAt=now;
+   const now=performance.now();let dt=Math.min(2,(now-Math.max(hiddenAt,last))/1000);hiddenAt=last=now;
    online.before(now);
    while(dt>0){state=readState(Math.min(.5,dt));dt-=.5;}
    online.after(now);

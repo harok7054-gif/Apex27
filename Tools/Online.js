@@ -141,12 +141,14 @@ const online=(()=>{
    if(r.phase!=='lobby'||mode==='racing')return disconnect('invalid');
    clearTimeout(connectTimer);
    const changed=grid&&grid.rev!==r.rev;
-   const ownEdit=pending||edited&&host;
-   if(mode==='result'){w.netExit();pressed.clear();}
+   const ownEdit=pending||(edited&&host);
+   const entrantsChanged=grid&&grid.players.length!==r.players.length;
+   const rematch=mode==='result';
+   if(rematch){w.netExit();pressed.clear();}
    if(!grid||changed||pending){fill(r.players[r.seat],r);edited=false;}
    pending=false;grid=r;mode='lobby';
    try{sessionStorage.setItem('apex27.name',r.players[r.seat].name);}catch{}
-   render(changed&& !ownEdit&&r.players.length>1?'changed':'');if(!dlg.open)dlg.showModal();
+   render(!rematch&&changed&&!ownEdit&&!entrantsChanged&&r.players.length>1?'changed':'');if(!dlg.open)dlg.showModal();
  }
  function command(m){
    if(mode!=='lobby'||pending)return;
@@ -294,7 +296,10 @@ const online=(()=>{
     prevSend=now;
     if(!host){controls();return;}
     const data=Array.from(new Float32Array(w.memory.buffer,w.netWrite(),w.netSize()),n=>Math.round(n*10000)/10000);
-    if(clientGone){data[2]=1;data[11]=1;}
+    if(clientGone){
+      data[2]=1;data[11]=1;
+      for(let i=1;i<grid.players.length;i++)data[11+i*44]=i+1;
+    }
     broadcast({type:'state',data});
     if(data[2])end(data);
  }
@@ -305,7 +310,7 @@ const online=(()=>{
  }
  function stay(){confirmExit=false;dlg.close();}
  function init(){
-   el('onlineLang').onclick=()=>{w.localize(1-w.locale());localize();choices();render(statusKey);store();};
+   el('onlineLang').onclick=()=>{w.localize(1-w.locale());localize(true);choices();render(statusKey);store();};
    el('leave').onclick=el('quit').onclick=()=>disconnect();
    el('stay').onclick=stay;
    dlg.oncancel=e=>{e.preventDefault();if(confirmExit)stay();else disconnect();};
