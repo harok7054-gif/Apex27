@@ -19,6 +19,7 @@ struct Car : Vehicle {
     float pitClock=0,duration=0,entryLane=0,notice=0,passCooldown=0,crashCooldown=0;
     float pace=1;
     int passing=0;
+    bool retired=false;
     bool request=false,invalid=false,clean=true;
     // d is measured along the pit straight relative to the finish line.
     float d=0;
@@ -63,7 +64,12 @@ struct Race {
     double elapsed=0,accumulator=0,firstCross=0;
     float countdown=3,score=0;
     bool finished=false,validRun=true;
+    // Volatile multiplayer state. Host simulates human input for each slot.
+    bool online=false,guest=false;
+    Command inputs[6]{};
+    char names[6][32]{};
     void start(const Options& options){
+        online=guest=false;
         opt=options.valid()?options:Options{};
         track.build(opt.track);
         count=opt.mode==Story?22:opt.mode==Attack?1:1+opt.rivals;
@@ -109,7 +115,7 @@ struct Race {
         c.passCooldown=maxf(0,c.passCooldown-dt);
         if(!c.passCooldown)c.passing=0;
         float left=90,right=90;
-        for(int j=0;j<count;j++)if(j!=i&&!cars[j].pit){
+        for(int j=0;j<count;j++)if(j!=i&&!cars[j].pit&&!cars[j].retired){
             const Car& other=cars[j];
             float gap=delta(other.local(track)-u,track.length);
             if(gap>-6&&gap<30){
@@ -163,11 +169,11 @@ struct Race {
         if(c.pit)pitStep(c,dt);
         else{
             float draft=0;
-            for(int j=0;j<count;++j)if(j!=i&&!cars[j].pit){
+            for(int j=0;j<count;++j)if(j!=i&&!cars[j].pit&&!cars[j].retired){
                 float gap=delta(cars[j].local(track)-u,track.length);
                 if(gap>4&&gap<43)draft=maxf(draft,(1-gap/43)*sat(1-absf(cars[j].lane-c.lane)/3));
             }
-            if(i==0&&opt.assist>0){
+            if((i==0||online)&&opt.assist>0){
                 float factor=opt.assist==2?1.f:.49f;
                 float guidance=steerTo(c,opt.assist==2?sat(input.steer,-1,1)*(track.width-1.55f):c.lane);
                 input.steer=mix(input.steer,guidance,factor);
@@ -194,7 +200,7 @@ struct Race {
                     if(c.crashCooldown<=0){
                         c.impact(absf(across),805);
                         c.speed*=.84f;c.crashCooldown=.41f;
-                        if(i==0){++contacts;if(absf(across)>5)c.invalid=true;}
+                        if(i==0||online){++contacts;if(absf(across)>5)c.invalid=true;}
                     }
                     c.heading=-sign*.038f;c.sideSpeed=-sign*.48f;c.yaw=0;
                 }
@@ -219,7 +225,7 @@ struct Race {
     void collide(){
         for(int i=0;i<count;++i)for(int j=i+1;j<count;++j){
             Car &a=cars[i],&b=cars[j];
-            if(a.pit||b.pit)continue;
+            if(a.pit||b.pit||a.retired||b.retired)continue;
             float gap=delta(float(b.s-a.s),track.length),dy=b.lane-a.lane;
             if(absf(gap)>=5.14f||absf(dy)>=2.02f)continue;
             Car &trailing=gap>0?a:b, &leading=gap>0?b:a;
@@ -244,16 +250,18 @@ struct Race {
         if(finished)return;
         if(countdown>0){countdown=maxf(0,countdown-dt);return;}
         elapsed+=dt;
-        for(int i=0;i<count;++i)move(i,(i==0&&!demo)?player:pilot(i,dt),dt);
+        for(int i=0;i<count;++i)if(!cars[i].retired)
+            move(i,(i==0&&!demo)?player:online?inputs[i]:pilot(i,dt),dt);
         collide();
         int old=cars[0].rank;
         for(int i=0;i<count;i++){
             int r=1;
-            for(int j=0;j<count;j++)if(cars[j].s>cars[i].s||(cars[j].s==cars[i].s&&j<i))++r;
+            for(int j=0;j<count;j++)if(cars[j].retired!=cars[i].retired ? cars[i].retired :
+                cars[j].s>cars[i].s||(cars[j].s==cars[i].s&&j<i))++r;
             cars[i].rank=r;
         }
         if(cars[0].rank<old)passes+=old-cars[0].rank;
-        if(opt.mode==Story&&elapsed+1e-6>=60*opt.minutes){elapsed=60*opt.minutes;finished=true;}
+        if((opt.mode==Story||online)&&elapsed+1e-6>=60*opt.minutes){elapsed=60*opt.minutes;finished=true;}
     }
     void update(float dt,Command input){
         accumulator+=sat(dt,0,.5f);

@@ -27,6 +27,7 @@ static BrowserCanvas surface;
 static Save slots[2];
 static float feed[40+22*16+4*12];
 static char nameInput[32];
+#include "Multiplayer.inl"
 extern "C" {
 int bytes(){return sizeof(Save);}
 Save* slot(int i){return &slots[i];}
@@ -56,6 +57,7 @@ void keyboard(int key){
         if(key==67)game.act(Camera);
     }else if(game.page==Setup){
         if(key==37||key==39)game.act(TrackChoice+(key==39));
+        if(key==52)game.act(Online);
         if(key>=49&&key<=51)game.act(Mode0+key-49);
     }
 }
@@ -120,7 +122,7 @@ float* frame(float dt,float steer,float gas,float brake,float boost,float tilt){
         vec(p.pos);vec(p.forward);vec(p.right);vec(p.up);
         feed[idx++]=float(studio?a.driverId:car.id);
         feed[idx++]=float(studio?a.tyre:car.tyre);
-        feed[idx++]=float(car.rank);feed[idx++]=float(car.s);
+        feed[idx++]=float(car.retired?0:car.rank);feed[idx++]=float(car.s);
     }
     return feed;
 }

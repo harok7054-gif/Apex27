@@ -11,6 +11,7 @@
 #include "Framework/Application/SlateApplication.h"
 #include "GameFramework/PlayerController.h"
 #include "HAL/FileManager.h"
+#include "HAL/PlatformProcess.h"
 #include "InputCoreTypes.h"
 #include "Kismet/GameplayStatics.h"
 #include "Materials/MaterialInterface.h"
@@ -69,7 +70,9 @@ struct FMeshSink
         FMeshSection& Slice=Sections.FindOrAdd(VertexColor?0u:Color);
         int32 Base=Slice.Positions.Num();
         float Shade=.63f+.3f*apex::maxf(0,N.z)+.21f*apex::maxf(0,.41f*N.x-.54f*N.y+.86f*N.z);
-        const FColor Lit=Rgb(apex::tint(Color,Shade));
+        FColor Lit=Rgb(apex::tint(Color,Shade));
+        const bool Rubber=Color==0x1a1c22||Color==0x20232c||Color==0x10131b||Color==0x1e2029;
+        Lit.A=Rubber?191:Color==apex::carbon||Color==apex::black?108:55;
         for(auto V : {A,B,C}){
             Slice.Positions.Add(ToWorld(V));
             Slice.Normals.Add(FVector(N.x,N.y,N.z));
@@ -177,8 +180,12 @@ void AApexRaceHUD::BeginPlay()
     Run->Game.touch=true;
 #endif
     VertexPaint=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/ApexAssets/M_ApexVertex.M_ApexVertex"));
+    BodyPaint=LoadObject<UMaterialInterface>(nullptr,TEXT("/Game/ApexAssets/M_ApexBody.M_ApexBody"));
+    if(!VertexPaint)BodyPaint=nullptr;
     if(!VertexPaint){
         BasicPaint=LoadObject<UMaterialInterface>(nullptr,TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+    }
+    if(!VertexPaint||BodyPaint){
         ADirectionalLight* Sun=GetWorld()->SpawnActor<ADirectionalLight>();
         if(Sun){
             Sun->GetLightComponent()->SetMobility(EComponentMobility::Movable);
@@ -324,6 +331,11 @@ void AApexRaceHUD::ReadControls(float Seconds)
     if(Held(EKeys::A)||Held(EKeys::Left))Cmd.steer=-1;
     if(Held(EKeys::D)||Held(EKeys::Right))Cmd.steer=1;
     Cmd.boost|=Held(EKeys::SpaceBar)||Held(EKeys::LeftShift);
+    if(G.openLobby){
+        G.openLobby=false;
+        FPlatformProcess::LaunchURL(G.opt().ko?TEXT("https://harok7054-gif.github.io/Apex27/?pvp=1&lang=ko"):
+            TEXT("https://harok7054-gif.github.io/Apex27/?pvp=1&lang=en"),nullptr,nullptr);
+    }
     G.tick(Seconds,Cmd);
     HandleTextEditor();
 }
@@ -354,12 +366,12 @@ void AApexRaceHUD::SyncScene()
         int Tyre=Studio?G.opt().tyre:Car.tyre;
         if(Run->ModelKeys[i]!=Id*3+Tyre){
             FMeshSink Sink(VertexPaint!=nullptr);apex::World<FMeshSink> Builder(Sink);
-            Builder.buildCar(Id,Tyre,i==0,i!=0);Sink.upload(Component,VertexPaint,BasicPaint);
+            Builder.buildCar(Id,Tyre,i==0,i!=0);Sink.upload(Component,BodyPaint?BodyPaint.Get():VertexPaint.Get(),BasicPaint);
             if(i==0)for(int j=0;j<4;++j){
                 FMeshSink TireSink(VertexPaint!=nullptr);
                 apex::World<FMeshSink> TireBuilder(TireSink);
                 TireBuilder.separateWheel(j,Tyre);
-                TireSink.upload(Wheels[j],VertexPaint,BasicPaint);
+                TireSink.upload(Wheels[j],BodyPaint?BodyPaint.Get():VertexPaint.Get(),BasicPaint);
             }
             Run->ModelKeys[i]=Id*3+Tyre;
         }

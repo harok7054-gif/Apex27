@@ -99,7 +99,7 @@ static_assert(sizeof(Record)==44 && sizeof(Options)==52 && sizeof(Save)==21416,"
 enum Page { Setup, Driving, Paused, Result, Records, Standings, ConfirmReset, Settings, Circuits };
 enum Action { NoAction=0, Mode0, Mode1, Mode2, Begin, Menu, Retry, Next, Resume, Pause, Scores,
     Table, ResetSeason, Confirm, Back, EditName, TogglePit, TyrePlan, Camera, Calibrate,
-    Sound, OpenSettings, Dismiss, Routes, PreviousPage, NextPage, HideControls, Language,
+    Sound, OpenSettings, Dismiss, Routes, PreviousPage, NextPage, HideControls, Language, Online,
     TrackChoice=100, TeamChoice=102, DriverChoice=104, LevelChoice=106, TyreChoice=108,
     TrafficChoice=110, MinChoice=112, LapsChoice=114, ControlChoice=116, AssistChoice=118,
     SelectTrack=200 };
@@ -108,6 +108,7 @@ struct Game {
     Save data;
     Page page=Setup,previous=Setup;
     int highlight=-1,warning=0,subpage=0;
+    bool openLobby=false,leaveRace=false;
     bool dirty=false,edit=false,calibrate=false,touch=false,pressedGas=false,pressedBrake=false;
     float steering=0,anim=0,flash=0;
     const Options& opt()const{return data.options;}
@@ -152,12 +153,22 @@ struct Game {
         anim+=dt;flash=maxf(0,flash-dt);
         if(page!=Driving)return;
         steering=input.steer;pressedGas=input.throttle>0;pressedBrake=input.brake>0;
+        if(race.online){
+            race.inputs[0]=input;
+            if(!race.guest)race.update(dt,input);
+            return;
+        }
         race.update(dt,input);
         if(race.finished)finish();
     }
     void act(int action){
         Options& o=data.options;
         Car& p=race.cars[0];
+        if(race.online){
+            if(action==Pause)leaveRace=true;
+            if(action!=Camera&&action!=Calibrate&&action!=Sound&&action!=TogglePit&&
+               action!=TyrePlan&&action!=Language)return;
+        }
         if(action>=SelectTrack&&action<SelectTrack+24){
             if(o.mode!=Story)o.track=action-SelectTrack;
             page=Setup;sync();highlight=-1;save();return;
@@ -179,6 +190,7 @@ struct Game {
             sync();save();highlight=-1;return;
         }
         switch(action){
+        case Online:if(page==Setup)openLobby=true;break;
         case Mode0:case Mode1:case Mode2:o.mode=action-Mode0;sync();save();highlight=-1;break;
         case Begin:case Retry:begin();break;
         case Next:case Menu:page=Setup;edit=false;sync();save();break;

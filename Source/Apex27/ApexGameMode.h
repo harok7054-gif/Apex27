@@ -37,6 +37,7 @@ private:
     UPROPERTY(Transient) TArray<TObjectPtr<UProceduralMeshComponent>> Wheels;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> VertexPaint;
     UPROPERTY(Transient) TObjectPtr<UMaterialInterface> BasicPaint;
+    UPROPERTY(Transient) TObjectPtr<UMaterialInterface> BodyPaint;
     UPROPERTY(Transient) TObjectPtr<USoundWaveProcedural> Wave;
     UPROPERTY(Transient) TObjectPtr<UAudioComponent> Motor;
     UProceduralMeshComponent* NewMesh();

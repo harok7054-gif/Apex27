@@ -1,0 +1,67 @@
+<style>
+#pitwall{width:min(970px,96vw);padding:0;background:linear-gradient(120deg,#141e30,#0b111e);border:1px solid #33455e;border-top:4px solid #ff394f;max-height:95dvh;touch-action:pan-y;overflow:auto;color:#f6f8fc}
+#pitwall::backdrop{background:#030711bd;backdrop-filter:blur(6px)}
+#pitwall *{touch-action:manipulation}
+#pitwall [hidden]{display:none!important}
+#pitwall header,#pitwall footer,.buttons,.racecode,.entrant,.gridtop{display:flex;align-items:center;gap:9px}
+#pitwall header,#pitwall footer{padding:16px 24px;background:#0c1322}
+#pitwall header{border-bottom:1px solid #27334a}
+#pitwall h1,#pitwall h2,#pitwall p{margin:0}
+#pitwall h1{font:italic 950 27px Arial;letter-spacing:-1px;margin-right:auto}
+#pitwall h1 em{color:#ff465d} #pitwall h1 span{font:700 17px system-ui;letter-spacing:0;margin-left:10px}
+#pitwall h2{font-size:19px;margin-right:auto}
+#pitwall button,#pitwall input,#pitwall select{border-radius:5px;background:#233148;color:#f4f8ff;padding:10px 13px;min-width:0;min-height:42px;margin:0;font:700 15px system-ui;outline-offset:2px;border:1px solid transparent}
+#pitwall input,#pitwall select{width:100%;background:#080f1c;border:1px solid #384863;color-scheme:dark;font-size:16px}
+#pitwall button:not(:disabled):hover{border-color:#c6deff;filter:brightness(1.16)}
+#pitwall button:disabled{opacity:.42;cursor:default}
+#pitwall .go{background:#e82640} #pitwall .check{background:#52f4cc;color:#051c22}
+#pitwall main{padding:22px 24px;display:grid;grid-template-columns:1fr 1.1fr;gap:26px}
+#pitwall label{display:block;font-size:13px;color:#b0c0d6;font-weight:650;margin:12px 0 4px}
+#pitwall .gridtop{min-height:38px}#pitwall .gridtop small{color:#5af6cf;letter-spacing:2px;font-weight:800}
+#pitwall .split{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#pitwall .racecode{margin:9px 0}
+#roomCode{letter-spacing:3px;text-transform:uppercase;user-select:text;font-family:monospace!important;color:#6bffdb!important}
+#pitwall p,#pitwall small{font-size:13px;line-height:1.55;color:#adc1d5}
+#pitwall .entrant{border-bottom:1px solid #243450;font-size:14px;min-height:41px;padding:6px 5px}
+.entrant i{font:bold 14px monospace;color:#8b9cb2}
+.entrant b{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.entrant strong{font-size:12px;color:#90a1b4}.entrant.self{background:#202f45}.entrant strong.ok{color:#5cf0ca}
+#pitwall footer{flex-wrap:wrap;border-top:1px solid #293549}
+#pitwall #status{margin-right:auto;color:#e0e7f5;max-width:57%;font-size:14px}
+#pitwall #status.alert{color:#ff9d9f}
+#pitwall .details{padding:14px;background:#0a1220;border:1px solid #2d3a51;margin:15px 0}
+#pitwall #how{margin-top:7px}
+#pitwall #quitQuestion{padding:25px;font-size:17px;color:white}
+#pitwall .buttons{margin:12px 0 0;flex-wrap:wrap}
+@media(max-width:680px){#pitwall main{grid-template-columns:1fr}#pitwall #status{max-width:none;width:100%}#pitwall h1 span{display:none}}
+@media(max-height:570px){#pitwall main{padding:8px 15px;gap:14px}#pitwall label{margin:3px 0 1px;font-size:11px}
+#pitwall header,#pitwall footer{padding:5px 14px}#pitwall .gridtop{min-height:23px}
+#pitwall button,#pitwall select,#pitwall input{min-height:33px;padding:4px 8px;font-size:14px}
+#pitwall .entrant{min-height:28px;padding:3px}#pitwall .details{margin:5px 0;padding:6px}
+#pitwall h1{font-size:20px}#pitwall h2{font-size:16px}#pitwall small,#pitwall p,#pitwall #status{font-size:12px}
+#pitwall .buttons,#pitwall .racecode{margin:4px 0}#pitwall #how{margin-top:3px}}
+</style>
+<dialog id="pitwall" aria-labelledby="lobbyTitle">
+<header><h1>APEX <em>27</em> <span id="lobbyTitle">PvP</span></h1><button id="onlineLang"></button><button id="leave"></button></header>
+<main id="inside">
+<section>
+<div class="gridtop"><h2 id="configTitle"></h2><small id="phase"></small></div>
+<label for="driverTag" id="tagLabel"></label><input id="driverTag" maxlength="20" autocomplete="off" spellcheck="false">
+<label for="vehicle" id="carLabel"></label><select id="vehicle"></select>
+<label for="circuit" id="mapLabel"></label><select id="circuit"></select>
+<div class="split"><div><label for="duration" id="durationLabel"></label><select id="duration"></select></div>
+<div><label for="rubber" id="tyreLabel"></label><select id="rubber"></select></div></div>
+<div class="buttons"><button id="apply"></button></div>
+</section>
+<section><div class="gridtop"><h2 id="rosterTitle"></h2><small id="slots"></small></div>
+<div id="invite" class="racecode"><input id="roomCode" aria-label="Room code" maxlength="8" autocomplete="off" autocapitalize="characters" spellcheck="false"><button id="copy" style="flex-shrink:0"></button><button id="join" style="flex-shrink:0"></button></div>
+<div id="grid"></div>
+<div id="welcome" class="details"><p id="hint"></p><div class="buttons"><button class="go" id="create"></button></div></div>
+<p id="how"></p>
+</section>
+</main>
+<p id="quitQuestion" hidden></p>
+<footer><p id="status" role="status" aria-live="polite"></p>
+<button id="stay"></button><button id="quit" class="go"></button>
+<button id="ready" class="check"></button><button id="launch" class="go"></button><button id="again" class="go"></button></footer>
+</dialog>

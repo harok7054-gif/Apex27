@@ -8,6 +8,14 @@ inline bool same(const char* a,const char* b){
 inline const char* korean(const char* s){
     struct Pair {const char* en;const char* ko;};
     constexpr static Pair dict[]={
+        {"WORLD SERIES     /     2027","월드 시리즈     /     2027"},{"EXIT","나가기"},{"YOU","나"},{"BEST","최고"},{"LAP","랩"},{"GO","출발"},
+        {"ROUNDS   01 - 12","라운드   01 - 12"},{"ROUNDS   13 - 24","라운드   13 - 24"},
+        {"Bahrain","바레인"},{"Saudi Arabia","사우디아라비아"},{"Australia","호주"},{"Japan","일본"},
+        {"China","중국"},{"Miami","마이애미"},{"Canada","캐나다"},{"Monaco","모나코"},
+        {"Portugal","포르투갈"},{"Great Britain","영국"},{"Austria","오스트리아"},{"Belgium","벨기에"},
+        {"Hungary","헝가리"},{"Italy","이탈리아"},{"Spain","스페인"},{"Azerbaijan","아제르바이잔"},
+        {"Turkiye","튀르키예"},{"Singapore","싱가포르"},{"United States","미국"},{"Mexico","멕시코"},
+        {"Brazil","브라질"},{"Las Vegas","라스베이거스"},{"Qatar","카타르"},{"Abu Dhabi","아부다비"},
         {"PRACTICE","연습"},{"STORY","스토리"},{"TIME ATTACK","타임어택"},
         {"TEAM GARAGE","팀 차고"},{"TEAM","팀"},{"DRIVER","드라이버"},{"TYRES","타이어"},
         {"DIFFICULTY","난이도"},{"GRID","상대 차량"},{"ASSISTS","주행 보조"},{"STEERING","조향 방식"},

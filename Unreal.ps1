@@ -17,6 +17,7 @@ $build=Join-Path $EngineRoot 'Engine\Build\BatchFiles\Build.bat'
 $uat=Join-Path $EngineRoot 'Engine\Build\BatchFiles\RunUAT.bat'
 $material=Join-Path $PSScriptRoot 'Tools\material.py'
 $asset=Join-Path $PSScriptRoot 'Content\ApexAssets\M_ApexVertex.uasset'
+$bodyAsset=Join-Path $PSScriptRoot 'Content\ApexAssets\M_ApexBody.uasset'
 $missing=@($editor,$commandlet,$build,$uat) | Where-Object { -not (Test-Path -LiteralPath $_ -PathType Leaf) }
 if ($missing) {
     Write-Output "Unreal Engine tools missing in $EngineRoot"
@@ -31,10 +32,10 @@ if ($Mode -eq 'Check') {
 }
 & $build Apex27Editor Win64 Development "-Project=$project" -WaitMutex -NoHotReloadFromIDE
 if ($LASTEXITCODE -ne 0) { throw "Editor target failed ($LASTEXITCODE)." }
-if (-not (Test-Path -LiteralPath $asset)) {
+if (-not (Test-Path -LiteralPath $asset) -or -not (Test-Path -LiteralPath $bodyAsset)) {
     & $commandlet $project -run=pythonscript "-script=$material" -unattended -nop4 -nosplash -nullrhi -stdout
-    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $asset)) {
-        throw 'Creating M_ApexVertex failed. See Saved\Logs\Apex27.log and check PythonScriptPlugin.'
+    if ($LASTEXITCODE -ne 0 -or -not (Test-Path -LiteralPath $asset) -or -not (Test-Path -LiteralPath $bodyAsset)) {
+        throw 'Creating the track or body material failed. See Saved\Logs\Apex27.log and check PythonScriptPlugin.'
     }
 }
 if ($Mode -eq 'Play') {

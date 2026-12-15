@@ -9,6 +9,17 @@ let last=performance.now(),audio,engine=[],master,started=false,orientationReady
 let renderScale=1,slowFrames=0,stableFrames=0;
 const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let keys=new Set(),pressed=new Map();
+const params=new URLSearchParams(location.search);
+const lang=(ko,en)=>w.locale()?ko:en;
+function localize(){
+ document.documentElement.lang=w.locale()?'ko':'en';
+ ui.setAttribute('aria-label',lang('APEX 27 레이싱 게임','APEX 27 racing game'));
+ el('nameTitle').textContent=lang('타임어택 닉네임','Time attack nickname');
+ el('nameSubmit').textContent=lang('적용','Apply');el('cancel').textContent=lang('취소','Cancel');
+ el('rotate').textContent='APEX 27\n'+lang('가로로 돌려 주세요','Rotate your phone to landscape');
+}
+ /*ROOM*/
+ /*ONLINE*/
 function fail(err){el('err').style.display='grid';el('err').textContent='APEX 27\n'+(err.message||err);console.error(err);}
 function resize(){
  const width=innerWidth,height=innerHeight;
@@ -42,77 +53,41 @@ uniform mat3 view;
 uniform mat3 model;
 uniform vec3 origin;
 uniform vec2 lens;
-out vec3 P,N,C;
+out vec3 P,N,C,local;
 out float depth;
 void main(){
- P=origin+model*aPos; N=model*aNorm; C=aCol.rgb;
+ local=aPos;P=origin+model*aPos; N=model*aNorm; C=aCol.rgb;
  vec3 cam=(P-eye)*view;
  depth=cam.z;
  gl_Position=vec4(lens*cam.xy,1.00006*cam.z-.105,cam.z);
 }
 `;
-const fs=`#version 300 es
-precision highp float;
-in vec3 P,N,C;
-in float depth;
-uniform vec3 eye;
-uniform float scene;
-uniform float isCar;
-out vec4 frag;
-float hash(vec2 p){
- vec3 t=fract(vec3(p.xyx)*.1031);
- t+=dot(t,t.yzx+33.33);
- return fract((t.x+t.y)*t.z);
-}
-void main(){
- vec3 v=normalize(eye-P);
- vec3 n=normalize(N);
- n=dot(n,v)<0.?-n:n;
- bool studio=scene<-.5;
- bool night=scene==1.;
- vec3 sun=normalize(vec3(.41,-.54,.86));
- float diff=max(0.,dot(n,sun)),up=clamp(.45+.55*n.z,0.,1.);
- vec3 albedo=C;
- vec3 color=albedo*(.53+.20*up+.38*diff);
- if(!studio&&night)color=albedo*(.47+.21*up+.32*diff)*vec3(.84,.92,1.18);
- if(isCar>.5){
-   vec3 reflection=reflect(-v,n);
-   float rim=pow(1.-abs(dot(n,v)),3.);
-   float shine=pow(max(0.,dot(n,normalize(sun+v))),40.);
-   float strips=smoothstep(.88,.98,cos(reflection.x*12.+reflection.y*3.))*.23;
-   float lum=max(C.r,max(C.g,C.b));
-   color=albedo*(.6+.42*up+.23*diff);
-   float reflective=smoothstep(.15,.45,lum);
-   color+=vec3(.91,.96,1.)*(shine*.48+rim*.19+(studio?strips:0.)*max(reflection.z,0.))*(.35+.65*reflective);
-   color+=.09*vec3(.75,.85,1.)*max(reflection.z,0.);
-   if(studio&&P.z<.025)color=albedo*.49;
- }else if(studio){
-   float glow=exp(-abs(P.z-1.35)*2.);
-   color+=vec3(.16,.012,.016)*glow;
-   if(P.z<.025){
-     float d=length(P.xy/vec2(2.9,1.55));
-     color*=.32+.68*smoothstep(.4,1.35,d);
-     color+=vec3(.148,.17,.215)*pow(max(dot(n,normalize(v+sun)),0.),10.);
-     color+=vec3(.11,.005,.012)*exp(-abs(P.x+P.y*.7+3.)*1.6);
-     color+=vec3(hash(floor(P.xy*124.))-.5)*.025;
-   }
-   color*=1.-smoothstep(8.,24.,depth)*.7;
-   if(C.r>.93)color+=C*.25;
- }else{
-   float flatness=smoothstep(.91,1.,n.z);
-   float fade=1.-smoothstep(20.,180.,depth);
-   color+=vec3(hash(floor(P.xy*118.))-.5)*.065*flatness*fade;
-   if(night&&C.r>.86)color+=C*.4;
-   if(night)color+=.08*(.5+.5*cos((P.x+P.y)*.09))*flatness;
-   vec3 haze=night?vec3(.16,.22,.35):scene==0.?vec3(.96,.72,.51):vec3(.80,.87,.93);
-   color=mix(color,haze,1.-exp(-max(depth-42.,0.)*(night?.0025:.00165)));
+const fs=`/*FINISH*/`;
+// Weld normals only across shallow edges of the same material. Creases stay crisp.
+function smoothNormals(count){
+ const f=new Float32Array(w.memory.buffer,w.mesh(),count*7),source=f.slice();
+ const colors=new Uint32Array(w.memory.buffer,w.mesh(),count*7);
+ const groups=new Map(),next=new Int32Array(count);
+ for(let i=0;i<count;i++){
+   const p=i*7;
+   const id=(Math.round(f[p]*8000)*65536+Math.round(f[p+1]*8000))*65536+Math.round(f[p+2]*8000);
+   next[i]=groups.get(id)??-1;groups.set(id,i);
  }
- frag=vec4(color,1.);
+ for(const start of groups.values())for(let i=start;i>=0;i=next[i]){
+   const p=i*7+3;
+   let x=0,y=0,z=0;
+   for(let j=start;j>=0;j=next[j]){
+      const q=j*7+3;
+      if(colors[p+3]!==colors[q+3]||source[p]*source[q]+source[p+1]*source[q+1]+source[p+2]*source[q+2]<.69)continue;
+      x+=source[q];y+=source[q+1];z+=source[q+2];
+   }
+   const d=Math.sqrt(x*x+y*y+z*z)||1;
+   f[p]=x/d;f[p+1]=y/d;f[p+2]=z/d;
+ }
 }
-`;
 function graphics(){
  const gl=world.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'});
- if(!gl)throw Error('WebGL 2 초기화 실패. 브라우저의 그래픽 가속을 켠 뒤 다시 열어 주세요.');
+ if(!gl)throw Error(lang('WebGL 2 초기화 실패. 브라우저의 그래픽 가속을 켠 뒤 다시 열어 주세요.','WebGL 2 is unavailable. Enable hardware acceleration and reload.'));
  const program=gl.createProgram();
  for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
    const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
@@ -121,13 +96,14 @@ function graphics(){
  }
  gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
  gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- const loc={};for(const n of ['eye','view','model','origin','lens','isCar','scene'])loc[n]=gl.getUniformLocation(program,n);
+ const loc={};for(const n of ['eye','view','model','origin','lens','isCar','scene','contact[0]','shadowCount'])loc[n]=gl.getUniformLocation(program,n);
  const unit=p=>{const d=Math.hypot(...p)||1;return p.map(x=>x/d);};
  const identity=[1,0,0,0,1,0,0,0,1];
  const models=new Map();
  function geometry(type,id=0,tyre=0,detail=0){
    const count=w.makeMesh(type,id,tyre,detail);
    if(count>850000||!count)throw Error('Mesh capacity: '+count);
+   if(type===3||(type===2&&detail))smoothNormals(count);
    const buffer=gl.createBuffer(),vao=gl.createVertexArray();gl.bindVertexArray(vao);
    gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,ram.subarray(w.mesh(),w.mesh()+28*count),gl.STATIC_DRAW);
    for(let i=0;i<3;i++){
@@ -168,6 +144,7 @@ function graphics(){
     }
  }
  function dispose(m){if(m){gl.deleteBuffer(m.buffer);if(m.index)gl.deleteBuffer(m.index);gl.deleteVertexArray(m.vao);}}
+ const shadows=new Float32Array(24);
  let prev=-99,track=null;
  return (data)=>{
    const key=data[7],scene=key<0?-1:data[8];
@@ -185,16 +162,26 @@ function graphics(){
    gl.uniform3fv(loc.eye,eye);gl.uniformMatrix3fv(loc.view,false,[...r,...u,...f]);
    const lens=1/Math.tan(data[6]*Math.PI/360)*Math.min(1,1360/768*innerHeight/innerWidth);
    gl.uniform2f(loc.lens,lens,lens*world.width/world.height);
+   let visible=0;
+   for(let j=0;j<data[9]&&visible<6;j++){
+     const p=40+j*16;
+     if(j>0&&(data[p+14]===0||Math.hypot(data[p]-eye[0],data[p+1]-eye[1])>90))continue;
+     const k=visible++*4;
+     shadows[k]=data[p];shadows[k+1]=data[p+1];shadows[k+2]=data[p+3];shadows[k+3]=data[p+4];
+   }
+   gl.uniform4fv(loc['contact[0]'],shadows);gl.uniform1i(loc.shadowCount,visible);
    gl.uniform1f(loc.scene,scene);gl.uniform1f(loc.isCar,0);gl.uniform3f(loc.origin,0,0,0);
    gl.uniformMatrix3fv(loc.model,false,identity);draw(track,eye,f,r,lens);gl.uniform1f(loc.isCar,1);
    for(let j=0;j<data[9];j++){
       let i=40+j*16,p=data.subarray(i,i+3);
+      if(data[i+14]===0&&j>0)continue;
       if(j>0&&(Math.hypot(p[0]-eye[0],p[1]-eye[1])>540||(p[0]-eye[0])*f[0]+(p[1]-eye[1])*f[1]<-4))continue;
       let id=data[i+12],compound=data[i+13],k=id*10+compound+(j===0?500:0);
       if(!models.has(k))models.set(k,geometry(2,id,compound,j===0?1:0));
       gl.uniform3fv(loc.origin,p);gl.uniformMatrix3fv(loc.model,false,data.subarray(i+3,i+12));
       draw(models.get(k));
    }
+   gl.uniform1f(loc.isCar,2);
    for(let slot=0;slot<4;++slot){
       let i=40+22*16+slot*12,k=1000+slot*3+data[53];
       if(!models.has(k))models.set(k,geometry(3,slot,data[53],1));
@@ -213,6 +200,10 @@ function load(){
    }
  }catch(e){mask=0;}
  w.initGame(mask,mobile?1:0);
+ const pick=params.get('lang');
+ if(pick==='ko'||pick==='en')w.localize(Number(pick==='ko'));
+ else if(!mask&&navigator.language.startsWith('ko'))w.localize(1);
+ localize();
 }
 function store(){
  const p=w.pending();if(!p)return;
@@ -238,7 +229,7 @@ function sound(){
 function audioUpdate(v){
  if(!master)return;
  const now=audio.currentTime;
- master.gain.setTargetAtTime(v[10]===1&&v[11]?(v[14]?.157:.105):0,now,.045);
+ master.gain.setTargetAtTime(v[10]===1&&v[11]&&!el("pitwall").open?(v[14]?.157:.105):0,now,.045);
  for(const [s,m] of engine)s.frequency.setTargetAtTime(Math.max(85,v[12]/20)*m,now,.032);
 }
 let messageTimer;
@@ -258,14 +249,19 @@ function sensor(){
     if(neutral===null)neutral=sample;
     tilt=Math.max(-1,Math.min(1,(sample-neutral)/24));eventCount++;
   });
-  setTimeout(()=>{if(!eventCount)message('기울기 센서 미감지 · 화살표로 조향 가능');},2000);
+  setTimeout(()=>{if(!eventCount)message(lang('기울기 센서 미감지 · 화살표로 조향 가능','No tilt signal. Use the arrows to steer.'));},2000);
  }
- if(typeof DeviceOrientationEvent==='undefined'){message('기울기 센서 미지원 · 화살표 사용');return;}
+ if(typeof DeviceOrientationEvent==='undefined'){message(lang('기울기 센서 미지원 · 화살표 사용','Tilt unsupported. Use the arrows.'));return;}
  if(typeof DeviceOrientationEvent.requestPermission==='function')
-  DeviceOrientationEvent.requestPermission().then(a=>a==='granted'?listen():message('기울기 권한이 필요합니다')).catch(()=>message('센서 권한을 확인하세요'));
+  DeviceOrientationEvent.requestPermission().then(a=>a==='granted'?listen():message(lang('기울기 권한이 필요합니다','Allow motion access to steer.'))).catch(()=>message(lang('센서 권한을 확인하세요','Check your motion permissions.')));
  else listen();
 }
-function afterAction(){
+function afterAction(action=0){
+ if(document.documentElement.lang!==(w.locale()?'ko':'en'))localize();
+ const request=w.menuRequest();
+ if(request===1)online.open();
+ if(request===2)online.askExit();
+ if(action===16||action===17)online.controls(action);
  if(w.shouldCalibrate()){neutral=null;tilt=0;}
  if(w.currentNick()&&!el('editor').open){
    el('nick').value=str(w.currentNick());el('editor').showModal();el('nick').select();
@@ -282,21 +278,22 @@ function readState(dt){
 function events(){
  addEventListener('resize',resize);
  addEventListener('keydown',e=>{
-    if(el('editor').open)return;
+    if(el('editor').open||el('pitwall').open)return;
     if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();
     if(e.repeat)return;
-    sound();keys.add(e.code);w.keyboard(e.keyCode);afterAction();
+    sound();keys.add(e.code);w.keyboard(e.keyCode);afterAction(e.code==="KeyP"?16:e.code==="KeyT"?17:0);
  });
  addEventListener('keyup',e=>keys.delete(e.code));
  const coords=e=>[(e.clientX-dx)/scale,(e.clientY-dy)/scale];
  ui.onpointerdown=e=>{
     sound();const [x,y]=coords(e);ui.setPointerCapture(e.pointerId);
-    if(w.hover(x,y))w.tap(Math.round(x),Math.round(y));
+    const action=w.hover(x,y);
+    if(action)w.tap(Math.round(x),Math.round(y));
     else if(state[10]===1){
        const available=[0,1,2,3,4,5,6,7,8,9].find(i=>![...pressed.values()].includes(i));
        if(available!==undefined){pressed.set(e.pointerId,available);w.touchAt(available,x,y,1);}
     }
-    afterAction();
+    afterAction(action);
  };
  ui.onpointermove=e=>{
     const [x,y]=coords(e),over=w.hover(x,y);
@@ -308,7 +305,7 @@ function events(){
  };
  function suspend(){
    keys.clear();pressed.clear();for(let i=0;i<10;i++)w.touchAt(i,0,0,0);
-   if(state&&state[10]===1)w.call(9);
+   if(state&&state[10]===1&&!online.inGame())w.call(9);
    if(master)master.gain.value=0;
    last=performance.now();store();
  }
@@ -316,18 +313,28 @@ function events(){
  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();last=performance.now();});
  el('entry').onsubmit=e=>{
    e.preventDefault();const bytes=encoder.encode(el('nick').value.trim());
-   if(!bytes.length||bytes.length>31){el('nick').setCustomValidity('한글 10자 또는 영문 20자 이내로 입력하세요.');el('nick').reportValidity();return;}
+   if(!bytes.length||bytes.length>31){el('nick').setCustomValidity(lang('한글 10자 또는 영문 20자 이내로 입력하세요.','Enter up to 20 characters, max 31 UTF-8 bytes.'));el('nick').reportValidity();return;}
    const p=w.nick();ram.set(bytes,p);ram[p+bytes.length]=0;w.setNick(1);el('editor').close();store();
  };
  el('nick').oninput=()=>el('nick').setCustomValidity('');
  el('cancel').onclick=()=>{w.setNick(0);el('editor').close();};
  el('editor').oncancel=()=>w.setNick(0);
- world.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();message('그래픽 복구 중');});
+ world.addEventListener('webglcontextlost',e=>{e.preventDefault();suspend();message(lang('그래픽 복구 중','Restoring graphics…'));});
  world.addEventListener('webglcontextrestored',()=>location.reload());
 }
 try{
  resize();w=new WebAssembly.Instance(new WebAssembly.Module(read64(gameBits)),{env}).exports;
- w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();
+ w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();online.init();
+ // Hidden tabs may suspend animation frames. Keep the host simulation running during brief focus changes.
+ let hiddenAt=0;
+ document.addEventListener('visibilitychange',()=>hiddenAt=document.hidden?performance.now():0);
+ setInterval(()=>{
+   if(!hiddenAt||!online.racing())return;
+   const now=performance.now();let dt=Math.min(2,(now-hiddenAt)/1000);hiddenAt=now;
+   online.before(now);
+   while(dt>0){state=readState(Math.min(.5,dt));dt-=.5;}
+   online.after(now);
+ },80);
  function loop(time){
   try{
     let dt=Math.min(.5,Math.max(0,(time-last)/1000));last=time;
@@ -336,7 +343,9 @@ try{
        if(slowFrames>15&&renderScale>.65){renderScale=Math.max(.62,renderScale-.13);slowFrames=0;resize();}
        if(stableFrames>240&&renderScale<1){renderScale=Math.min(1,renderScale+.10);stableFrames=0;resize();}
     }else if(renderScale!==1){renderScale=1;resize();}
-    state=readState(dt);store();audioUpdate(state);
+    online.before(time);
+    state=readState(online.inGame()&&!online.racing()?0:dt);
+    online.after(time);store();audioUpdate(state);
     render(state);
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ui.width,ui.height);
     ctx.setTransform(rx*scale,0,0,ry*scale,dx*rx,dy*ry);

@@ -89,6 +89,7 @@ template<class S>struct Screens {
         }
         rect(bx-4,by-4,8,8,bright);
         if(live)for(int i=g.race.count-1;i>=0;--i){
+            if(g.race.cars[i].retired)continue;
             Vec p=at(t.point(g.race.cars[i].local(t)));
             float k=i?3:5;
             rect(p.x-k-1,p.y-k-1,k*2+2,k*2+2,ink);
@@ -108,16 +109,18 @@ template<class S>struct Screens {
         logo();
         label("WORLD SERIES     /     2027",477,55,14,muted,2,1,183);
         for(int j=0;j<3;++j){
-            float x=36+j*149.f;
-            bool over=l.area(Mode0+j,x,104,146,51);
-            rect(x,104,146,51,a.mode==j?bright:over?0x384259:panelColor);
-            label(modes[j],x+73,130,16,a.mode==j?ink:muted,1,1,130);
-            if(a.mode==j)rect(x,153,146,4,red);
+            float x=36+j*113.f;
+            bool over=l.area(Mode0+j,x,104,110,51);
+            rect(x,104,110,51,a.mode==j?bright:over?0x384259:panelColor);
+            label(modes[j],x+55,130,15,a.mode==j?ink:muted,1,1,102);
+            if(a.mode==j)rect(x,153,110,4,red);
         }
+        button(Online,"PvP",375,104,105,51,false,19,mint);
+        rect(375,153,105,4,mint);
         rect(36,175,444,103,panelColor);
         rect(36,175,4,103,brand(a.driverId));
         l.area(Routes,40,175,380,103);
-        label(Text("ROUND  ").num(a.track+1,2).add("  /  24     ").add(t.sprint?"SPRINT":"GRAND PRIX"),56,196,13,muted,0,1,245);
+        label(Text(a.ko?"라운드  ":"ROUND  ").num(a.track+1,2).add("  /  24     ").add(a.ko?(t.sprint?"스프린트":"그랑프리"):(t.sprint?"SPRINT":"GRAND PRIX")),56,196,13,muted,0,1,245);
         label(t.venue,55,229,30,bright,0,2,234);
         label(t.name,56,258,15,muted,0,0,230);
         map(300,193,117,66,false);
@@ -186,7 +189,7 @@ template<class S>struct Screens {
     void showRecords(){
         const auto& a=g.opt();const auto& b=g.board();
         modal("TIME ATTACK   /   TOP 10",218,38,924,694);
-        label(Text(calendar[a.track].venue).add(a.target==1?"   /   1 LAP":"   /   3 LAPS"),1108,90,20,muted,2,1,394);
+        label(Text(a.ko?korean(calendar[a.track].venue):calendar[a.track].venue).add(a.ko?(a.target==1?"   /   1랩":"   /   3랩"):(a.target==1?"   /   1 LAP":"   /   3 LAPS")),1108,90,20,muted,2,1,394);
         const char* headers[]={"POS","NICKNAME","TIME","TYRE","CAR"};
         int xx[]={262,343,566,766,918};
         for(int i=0;i<5;i++)label(headers[i],float(xx[i]),146,14,muted,0,1);
@@ -222,7 +225,7 @@ template<class S>struct Screens {
             label(Text().num(r,2),260,y,17,bright,0,3);
             label(driver(id),347,y,19,bright,0,0,333);
             label(teams[id/2].name,684,y,17,muted,0,1,230);
-            label(Text().num(s.points[id]).add("  PTS"),1087,y,19,mint,2,3);
+            label(Text().num(s.points[id]).add(g.opt().ko?"  점":"  PTS"),1087,y,19,mint,2,3);
         }
         button(NextPage,g.subpage?"01 - 11":"12 - 22",245,619,254,65);
         button(Back,"BACK",511,619,603,65,true);
@@ -249,7 +252,7 @@ template<class S>struct Screens {
         rect(23,21,253,64,ink,.94f);rect(23,21,5,64,red);
         label(Text("P").num(c.rank),39,54,36,bright,0,2,75);
         label(Text("/ ").num(r.count),118,60,18,muted,0,1);
-        label(Text("LAP ").num(c.laps+1),260,53,21,bright,2,1);
+        label(Text(a.ko?"랩 ":"LAP ").num(c.laps+1),260,53,21,bright,2,1);
         if(r.count>1){
             int begin=int(sat(float(c.rank-1),1,maxf(1,r.count-2)));
             for(int j=0;j<3&&j<r.count;++j){
@@ -257,8 +260,8 @@ template<class S>struct Screens {
                 rect(23,y-14,253,28,other.rank==c.rank?0xe4e9f2:ink,.88f);
                 U col=c.rank==other.rank?ink:bright;
                 label(Text().num(other.rank,2),38,y,16,col,0,3);
-                rect(75,y-9,4,18,brand(other.id));o.text(code(other.id),94,y,16,col,0,1,57);
-                label(other.rank==c.rank?Text("YOU"):Text(other.s>c.s?"+":"-").num(int(absf(float(other.s-c.s)))).add(" m"),262,y,15,col,2,3);
+                rect(75,y-9,4,18,brand(other.id));o.text(r.online?r.names[r.order(begin+j)]:code(other.id),90,y,16,col,0,1,92);
+                label(other.retired?Text("DNF"):other.rank==c.rank?Text("YOU"):Text(other.s>c.s?"+":"-").num(int(absf(float(other.s-c.s)))).add(" m"),262,y,15,col,2,3);
             }
         }
         rect(1071,21,265,153,ink,.91f);
@@ -275,15 +278,15 @@ template<class S>struct Screens {
             if(stamp)label(Text().num(int(stamp)).add(".").num(int(stamp*100)%100,2),x+35,150,15,bright,1,3);
         }
         rect(490,22,380,56,ink,.87f);
-        if(a.mode==Story){
-            int rem=int(a.minutes*60-r.elapsed+.999);
-            label(Text("R").num(a.track+1,2).add("  ").add(calendar[a.track].venue),506,51,18,bright,0,1,201);
+        if(a.mode==Story||r.online){
+            int rem=int(r.opt.minutes*60-r.elapsed+.999);
+            label(Text(r.online?"PvP  /  R":"R").num(r.opt.track+1,2).add("  ").add(a.ko?korean(calendar[r.opt.track].venue):calendar[r.opt.track].venue),506,51,18,bright,0,1,201);
             label(Text().num(rem/60,2).add(":").num(rem%60,2),848,51,27,rem<31?red:mint,2,3);
         }else{
-            label(a.mode==Attack?Text("TIME ATTACK   /   ").num(c.laps+1).add(" OF ").num(a.target):
-                Text("PRACTICE    /    ").add(calendar[a.track].venue),680,51,19,bright,1,1,352);
+            label(a.mode==Attack?Text(a.ko?"타임어택   /   ":"TIME ATTACK   /   ").num(c.laps+1).add(" / ").num(a.target):
+                Text(a.ko?"연습    /    ":"PRACTICE    /    ").add(a.ko?korean(calendar[a.track].venue):calendar[a.track].venue),680,51,19,bright,1,1,352);
         }
-        button(Pause,"II",952,22,93,56,false,23);
+        button(Pause,r.online?"EXIT":"II",952,22,93,56,false,r.online?17:23);
         float lightsY=c.request?233.f:207.f;
         if(r.countdown>0){
             rect(503,lightsY-38,354,77,ink,.92f);
@@ -302,7 +305,7 @@ template<class S>struct Screens {
             if(c.pit==2){rect(458,150,444,8,panelColor);rect(458,150,444*(1-c.pitClock/c.duration),8,mint);}
             else label(Text(a.ko?"교체   /   ":"NEXT   /   ").add(a.ko?korean(compounds[c.planned].name):compounds[c.planned].name),680,157,15,compounds[c.planned].colour,1,1);
         }else if(c.notice>0&&c.laps&&c.nextGate==1){
-            rect(525,92,310,38,ink,.9f);label(Text(c.clean?"LAST   ":"INVALID   ").time(c.last),680,111,18,c.clean?mint:red,1,3);
+            rect(525,92,310,38,ink,.9f);label(Text(c.clean?(a.ko?"직전 랩   ":"LAST   "):(a.ko?"무효 랩   ":"INVALID   ")).time(c.last),680,111,18,c.clean?mint:red,1,3);
         }else if(!c.pit&&c.wear>.7f){
             rect(530,94,300,36,ink,.9f);label("TYRE WEAR   /   PIT SOON",680,112,16,gold,1,1);
         }
@@ -322,7 +325,7 @@ template<class S>struct Screens {
         label(Text().num(int(c.temp)).add(" C"),1225,ty+26,17,muted,2,3);
         label(Text().num(int((1-c.wear)*100+.5f)).add("%"),1319,ty+26,20,bright,2,3);
         rect(1077,ty+44,242,7,panelColor);rect(1077,ty+44,242*(1-c.wear),7,c.wear>.7f?red:comp.colour);
-        label(Text("DAMAGE    ").num(int(c.damage*100)).add("%"),1077,ty+73,15,c.damage>.28f?red:muted,0,1);
+        label(Text(a.ko?"손상    ":"DAMAGE    ").num(int(c.damage*100)).add("%"),1077,ty+73,15,c.damage>.28f?red:muted,0,1);
         button(TogglePit,c.pit?"PIT LOCK":c.request?"CANCEL":"PIT  [P]",1074,ty+102,111,64,false,16,c.request?gold:bright);
         button(TyrePlan,compounds[c.planned].name,1192,ty+102,129,64,false,16,compounds[c.planned].colour);
         rect(505,575,350,163,ink,.935f);
@@ -370,17 +373,17 @@ template<class S>struct Screens {
             button(OpenSettings,"SETTINGS",457,302,446,64);
             button(Retry,"RESTART",457,384,446,64);
             button(Menu,"GARAGE",457,466,446,64);
-            label(Text("BEST    ").time(g.race.cars[0].best),680,587,20,mint,1,3);break;
+            label(Text(g.opt().ko?"최고 랩    ":"BEST    ").time(g.race.cars[0].best),680,587,20,mint,1,3);break;
         case Result:{
             if(g.opt().mode==Attack){showRecords();break;}
             const auto& s=g.data.season;const auto& c=g.race.cars[0];
             modal("CHEQUERED FLAG",342,86,676,596);
             label(Text("P").num(c.rank),384,240,77,bright,0,2);
-            label(Text("+").num(pointsFor[c.rank]).add(" PTS"),975,241,43,mint,2,2);
-            label(Text("BEST   ").time(c.best),386,332,21,muted,0,3);
-            label(Text("LAPS   ").num(c.laps),976,332,21,muted,2,3);
-            label(Text("CHAMPIONSHIP     P").num(s.place(s.pilot)).add("      /      ").num(s.points[s.pilot]).add(" PTS"),388,409,21,bright,0,1);
-            label(s.next<24?Text("NEXT    ").add(calendar[s.next].venue):Text("SEASON COMPLETE"),387,475,22,mint,0,1);
+            label(Text("+").num(pointsFor[c.rank]).add(g.opt().ko?" 점":" PTS"),975,241,43,mint,2,2);
+            label(Text(g.opt().ko?"최고 랩   ":"BEST   ").time(c.best),386,332,21,muted,0,3);
+            label(Text(g.opt().ko?"완주 랩   ":"LAPS   ").num(c.laps),976,332,21,muted,2,3);
+            label(Text(g.opt().ko?"시즌 순위     P":"CHAMPIONSHIP     P").num(s.place(s.pilot)).add("      /      ").num(s.points[s.pilot]).add(g.opt().ko?" 점":" PTS"),388,409,21,bright,0,1);
+            label(s.next<24?Text(g.opt().ko?"다음 경기    ":"NEXT    ").add(g.opt().ko?korean(calendar[s.next].venue):calendar[s.next].venue):Text("SEASON COMPLETE"),387,475,22,mint,0,1);
             button(Table,"STANDINGS",383,556,259,71);
             button(Menu,s.next<24?"NEXT ROUND":"GARAGE",652,556,324,71,true);break;
         }

@@ -22,4 +22,14 @@ else:
     js=Path('Tools/Player.js').read_text(encoding='utf8')
     bits=base64.b64encode((cache/'apex.wasm').read_bytes()).decode()
     license_text=Path('Data/CIRCUITS-LICENSE.txt').read_text(encoding='utf8')
-    Path('Play/Apex27.html').write_text(template.replace('/*PLAYER*/',js).replace('WASM_DATA',bits).replace('MIT_LICENSE',license_text),encoding='utf8')
+    def source(path):
+        return (root/'Tools'/path).read_text(encoding='utf8')
+    js=js.replace('/*ROOM*/',source('Room.js')).replace('/*ONLINE*/',source('Online.js'))
+    js=js.replace('/*FINISH*/',source('Finish.frag'))
+    peer=source('vendor/peerjs-1.5.5.min.js').split('//# sourceMappingURL=')[0]
+    html=template.replace('/*PLAYER*/',js).replace('WASM_DATA',bits).replace('MIT_LICENSE',license_text)
+    html=html.replace('/*LOBBY*/',source('Lobby.html')).replace('/*PEERJS*/',peer)
+    html=html.replace('PEER_LICENSE',source('vendor/PEERJS-LICENSE.txt'))
+    for target in ['Play/Apex27.html','docs/index.html']:
+        Path(target).parent.mkdir(exist_ok=True)
+        Path(target).write_bytes(html.encode('utf8'))
