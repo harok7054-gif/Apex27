@@ -54,6 +54,13 @@
 - P로 정비를 예약하고 T로 교체할 타이어를 정한다. 피트 진입선을 이미 지나쳤다면 다음 바퀴에 들어간다. 진입 전 감속하고 분리된 피트 경로로 자동 조향한다. 게임 내 제한은 모나코·캐나다·싱가포르 60 km/h, 나머지 80 km/h다. 박스에 정차하면 2.6~6.8초 동안 타이어 교체와 수리를 진행하고 막대가 차면 재출발한다. 출구에서 직접 운전을 이어간다.
 - 소프트는 빠른 접지와 높은 마모, 미디엄은 중간 특성, 하드는 긴 수명이 특징이다. 날카로운 코너에서 반복적으로 한계까지 조향하면 온도와 마모가 빨리 올라간다. 마모가 심하면 최고속과 코너 접지력이 함께 떨어진다.
 
+## 웹 그래픽과 프레임 확인
+
+- 우측 상단 **FX** 또는 **F2**로 패널을 연다. 주행 중 **자동**은 각 서킷의 기본 시간대를 선택한다. **낮**, **노을**, **야간**은 사용자가 지정한 시간대를 유지한다. 차고에서는 스튜디오 조명의 색과 방향을 미리 볼 수 있다.
+- **셰이더 강도**를 0~140%로 조절한다. **초기화**로 자동과 100%로 복귀한다. 설정은 현재 탭을 새로 고칠 때까지 유지된다. 다른 참가자의 화면이나 경기 기록은 바뀌지 않는다.
+- 패널을 열어도 경기가 진행된다. 패널이 열린 동안 **Esc**는 패널만 닫는다. 화살표로 슬라이더를 조작했다면 **Enter**로 게임에 키보드 초점을 돌린다.
+- FPS, 평균 프레임 시간, 느린 프레임을 판단하는 P95, 실제 렌더링 해상도를 확인할 수 있다. **경량** 표시가 뜨면 블룸과 스파크를 생략한다. 자세한 내용은 [웹 장면 구현과 검수](Data/SCENES.md)를 참고한다.
+
 ## 휴대폰에서 사용하기
 
 휴대폰을 가로로 돌리고 **설정 → 조향 방식**에서 조이스틱·방향키·기기 기울기를 바꾼다. 가속과 조향을 서로 다른 손가락으로 조작할 수 있다. 가속과 부스트를 동시에 누르기 어려울 때는 부스트만 눌러도 된다. 기울기 모드에서는 편안한 자세에서 **기울기 보정**을 누른다. 센서가 없는 기기에서는 방향키를 함께 쓸 수 있다.
@@ -101,7 +108,10 @@ Unreal 버전은 프로젝트 저장 디렉터리의 `SaveGames/Apex27-0.sav`, `
 |`Source/Apex27/Core/Screens.h`, `Language.h`|메뉴, HUD, 터치 영역과 한국어 표시|
 |`Source/Apex27/ApexGameMode.cpp`|Unreal의 메시 업로드, 카메라, 터치·키보드·센서, Slate 닉네임 입력, 오디오, 파일 저장|
 |`Tools/Web.cpp`, `Player.js`, `Player.html`|같은 코어를 WebAssembly, WebGL 2, Web Audio에 연결|
-|`Tools/Finish.frag`|차량 도장 반사와 소재별 광택, 타이어, 노면과 접지 그림자|
+|`Tools/Scenery.inl`, `Render.js`|서킷별 풍경, 원거리 차량, 광원, 그림자 맵, 렌더링 순서|
+|`Tools/World.vert`, `Finish.frag`, `Grain.frag`|표면 재질, 러버, 차량 반사, 타이어와 접지 그림자|
+|`Tools/Air.glsl`, `Sky.frag`, `Sparks.vert`, `Post.frag`|대기 산란과 원경, 스파크, 블룸, 색상 변환과 속도 효과|
+|`Tools/ScenePanel.html`, `ScenePanel.js`|한영 그래픽 패널과 성능 수치|
 |`Tools/Lobby.html`, `Online.js`, `Room.js`, `Multiplayer.inl`|초대, 준비 상태, 호스트 검증, WebRTC와 C++ 차량 상태 동기화|
 |`Data/circuits.json`, `Tools/routes.py`|좌표 데이터와 C++ 변환기|
 
@@ -114,6 +124,7 @@ python Tools/routes.py
 python Tools/build.py
 node Tests/player.js
 node Tests/online.js
+node Tests/graphics.js
 python Tools/build.py --test
 zig c++ -std=c++20 -O2 -I Source/Apex27/Core Tests/native.cpp -o Tools/cache/native.exe
 .\Tools\cache\native.exe
@@ -121,6 +132,7 @@ zig c++ -std=c++20 -O2 -I Source/Apex27/Core Tests/native.cpp -o Tools/cache/nat
 
 - `Tests/player.js`는 배포 HTML에서 실제 WebAssembly를 읽어 메뉴 전환, 메시 좌표, 닉네임, 단일 랩 및 3랩, 재도전, 손상된 저장본 복구, 터치 페달과 시즌 재개를 검사한다.
 - `Tests/online.js`는 방 인원과 입력 검증, 설정 변경 후 재준비, 두 개의 독립적인 게임 인스턴스, 5분 대전, 피트, 순위, 기권, 6인 차량 상태를 확인한다. WebRTC 서비스는 실제 브라우저 두 곳에서 별도로 확인한다.
+- `Tests/graphics.js`는 두 HTML 사본과 24개 서킷의 노면 연결, 조명, 재질, 차량 메시를 확인한다. `--ref be75f56` 옵션을 추가하면 그래픽 변경 전의 입력 재생 결과와 비교한다.
 - `Tests/drive.cpp`와 `Tests/drive.js`는 보조 조향·제동을 켜고 각 트랙에서 단독 완주, 피트 정비, AI 21대와 5분 주행을 수행한다. 바레인에서 10분과 20분도 검사한다. 결과는 `Tests/telemetry.json`에 기록한다.
 - `Tests/native.cpp`는 별도의 Windows C++ 실행 파일에서 물리, 충돌, 에너지, 순위표, 24라운드 진행과 지오메트리를 확인한다. Unreal 전용 모듈을 검증하는 시험은 별도로 필요하다.
 

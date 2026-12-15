@@ -25,7 +25,11 @@ else:
     def source(path):
         return (root/'Tools'/path).read_text(encoding='utf8')
     js=js.replace('/*ROOM*/',source('Room.js')).replace('/*ONLINE*/',source('Online.js'))
-    js=js.replace('/*FINISH*/',source('Finish.frag'))
+    js=js.replace('/*PANEL*/',source('ScenePanel.js')).replace('/*RENDER*/',source('Render.js'))
+    for tag,name in [('FINISH','Finish.frag'),('SKY','Sky.frag'),('GRAIN','Grain.frag'),
+                     ('POST','Post.frag'),('WORLD','World.vert'),('SPARKS','Sparks.vert'),('AIR','Air.glsl')]:
+        js=js.replace('/*'+tag+'*/',source(name))
+    template=template.replace('/*SCENE_TOOLS*/',source('ScenePanel.html'))
     peer=source('vendor/peerjs-1.5.5.min.js').split('//# sourceMappingURL=')[0]
     html=template.replace('/*PLAYER*/',js).replace('WASM_DATA',bits).replace('MIT_LICENSE',license_text)
     html=html.replace('/*LOBBY*/',source('Lobby.html')).replace('/*PEERJS*/',peer)

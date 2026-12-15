@@ -189,8 +189,10 @@ template<class Sink> struct Builder {
     }
     void buildCar(int id,int rubber,bool detail,bool includeWheels=true){
         U paint=teams[id/2].paint,trim=teams[id/2].trim;
+#ifndef APEX_WEB_TRACK
         oval(-.08f,0,-.004f,2.73f,1.05f,0x30333d);
         oval(-.12f,0,.001f,2.49f,.88f,0x1e222a);
+#endif
         box({-.41f,0,.103f},{3.36f,1.78f,.066f},0x171b22);
         box({-1.94f,0,.177f},{.83f,1.33f,.105f},black);
         for(int q=-3;q<=3;q++)box({-2.07f,q*.165f,.213f},{.66f,.021f,.22f},carbon);
@@ -281,7 +283,9 @@ template<class Sink> struct Builder {
             for(int axle=0;axle<2;++axle){
                 float x=axle?1.63f:-1.81f;
                 float width=axle?.315f:.412f;
+#ifndef APEX_WEB_TRACK
                 oval(x,side*(1.04f-width*.5f),.002f,.49f,width*.58f,0x20232b);
+#endif
                 if(includeWheels)wheel(x,side,width,compounds[rubber].colour,detail);
                 for(int a=0;a<2;++a){
                     float h=.205f+.236f*a;

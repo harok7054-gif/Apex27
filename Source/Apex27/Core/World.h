@@ -7,6 +7,11 @@ template<class Sink>struct World:Builder<Sink>{
     World(Sink& sink):B{sink}{}
     U seed=42;
     float rand01(){seed=seed*1664525u+1013904223u;return float(seed>>8)/16777216.f;}
+#ifdef APEX_WEB_TRACK
+#include "Scenery.inl"
+#else
+    static U surface(U rgb,int){return rgb;}
+#endif
     void studio(){
         // A studio pit garage with inlaid turntable, backlit fins and overhead light strips.
         basis=orient({0,0,-.012f},{1,0,0});
@@ -45,12 +50,27 @@ template<class Sink>struct World:Builder<Sink>{
         for(int k=0;k<6;k++){
             float z=1.45f+k*.941f;
             box({0,side*(k*1.32f),z},{35,1.44f,.82f},k%2?0x687184:0x545e6f);
+#ifdef APEX_WEB_TRACK
+            // A sloped, textured crowd replaces 198 boxes per stand.
+            float y=side*(k*1.32f);
+            panel({-17.45f,y-side*.61f,z+.58f},{17.45f,y-side*.61f,z+.58f},
+                  {17.45f,y+side*.71f,z+1.61f},{-17.45f,y+side*.71f,z+1.61f},surface(0xb0b8ce,10));
+            for(int j=-1;j<=1;++j)box({j*12.f,y,z+1.1f},{.93f,1.31f,.23f},0xbdbab0);
+#else
             for(int i=-16;i<=16;i++){
                 U palette[6]={0xd1d9df,0xb71f32,0x202537,0x2f4687,0xeca832,0xe46538};
                 float size=.49f+rand01()*.37f;
                 box({float(i),side*(k*1.32f),z+.41f+size*.5f},{.78f,.53f,size},palette[int(6*rand01())]);
             }
+#endif
         }
+#ifdef APEX_WEB_TRACK
+        for(int i=-2;i<=2;i++){
+            rod({i*7.42f,side*7.9f,8.92f},{i*7.42f,-2.f*side,9.75f},.094f,silver,4);
+            rod({i*7.42f,side*7.9f,8.92f},{i*7.42f,7.96f*side,5.23f},.137f,silver,4);
+        }
+        box({0,-2.27f*side,9.127f},{35.8f,.132f,.135f},surface(0xfff4dc,9));
+#endif
         box({0,3*side,9.88f},{35.8f,11,.43f},0xc2c9d2);
         box({0,-2.31f*side,9.46f},{35.8f,.31f,.57f},scarlet);
         for(int i=-1;i<=1;i++)box({16.7f*i,side*7.3f,5},{.44f,.54f,10},carbon);
@@ -60,7 +80,7 @@ template<class Sink>struct World:Builder<Sink>{
         box({0,-4.54f*sign,1.7f},{13.67f,.25f,3.31f},0x212634);
         for(int i=-1;i<=1;i++)box({i*4.45f,-4.7f*sign,1.58f},{4.09f,.14f,2.93f},0x3f4955);
         box({0,-4.71f*sign,3.5f},{14.5f,.74f,.461f},teams[index%11].paint);
-        box({0,-4.47f*sign,5.23f},{14.27f,.48f,1.683f},0x26374b);
+        box({0,-4.47f*sign,5.23f},{14.27f,.48f,1.683f},surface(0x334963,8));
         box({0,0,6.55f},{14.5f,11,.44f},0xe0e5eb);
         for(int j=-2;j<=2;j++)box({j*3.33f,-4.73f*sign,5.16f},{.093f,.135f,1.97f},white);
     }
@@ -71,6 +91,14 @@ template<class Sink>struct World:Builder<Sink>{
         }
         box({0,0,7.11f},{.84f,2*half+1,2.21f},col);
         box({-.494f,0,6.16f},{.18f,2*half+1,.26f},carbon);
+#ifdef APEX_WEB_TRACK
+        if(start){
+            U banner=surface(white,23);
+            this->out.ribbon(basis.transform({-.448f,-half,6.34f}),basis.transform({-.448f,-half,8.05f}),
+                basis.transform({-.448f,half,8.05f}),basis.transform({-.448f,half,6.34f}),
+                {0,-1,0},{1,-1,0},1,banner,banner);
+        }else
+#endif
         for(int i=-5;i<=5;++i){
             float y=i*1.31f;
             panel({-.434f,y-.501f,6.52f},{-.434f,y+.19f,6.52f},{-.434f,y+.881f,7.82f},{-.434f,y+.191f,7.82f},i%3==0?black:white);
@@ -85,6 +113,12 @@ template<class Sink>struct World:Builder<Sink>{
         U ground[]={0xc59c6e,0x373f50,0x639251,0x4d823e,0x77868e};
         U accent[]={0xee393b,0x2ddadc,0xee3043,0x3997dc,0xe8b242};
         U grass=ground[c.theme],mark=accent[c.theme];
+#ifdef APEX_WEB_TRACK
+        const auto& site=venues[t.id];
+        grass=site.ground;mark=site.accent;
+        LineData paths[N];
+        for(int i=0;i<N;i++)paths[i]=racingLine(t,i);
+#endif
         seed=4571+t.id*59;
         basis=orient({0,0,0},{1,0,0});
         box({0,0,-42.f},{8000,8000,2},grass);
@@ -92,31 +126,56 @@ template<class Sink>struct World:Builder<Sink>{
             const Node& a=t.get(i);const Node& b=t.get(i+1);
             float s=i*t.step,d=delta(s,t.length),d2=d+t.step;
             Vec r0=Track::right(a.dir),r1=Track::right(b.dir);
-            auto ribbon=[&](float v,float u,float z,float h,U col){
+            auto ribbon=[&](float v,float u,float z,float h,U col,int kind=0){
                 Vec v1=a.pos+r0*v+Vec{0,0,z},v2=b.pos+r1*v+Vec{0,0,z};
                 Vec v3=b.pos+r1*u+Vec{0,0,h},v4=a.pos+r0*u+Vec{0,0,h};
+#ifdef APEX_WEB_TRACK
+                if(kind){
+                    const LineData& p=paths[i];const LineData& q=paths[(i+1)%N];
+                    U start=kind==1?U(p.load*255)<<16:col;
+                    U end=kind==1?U(q.load*255)<<16:col;
+                    this->out.ribbon(v1,v2,v3,v4,{s,v,p.line},{s+t.step,v,q.line},u,
+                                     surface(start,kind),surface(end,kind));return;
+                }
+#else
+                (void)kind;
+#endif
                 if(u>=v)quad(v1,v2,v3,v4,col);else quad(v4,v3,v2,v1,col);
             };
-            ribbon(-w,w,0,0,0x454851);
+            ribbon(-w,w,0,0,0x454851,1);
             for(float sign=-1;sign<=1;sign+=2){
                 bool pitSide=side==sign&&absf(d)<t.span+12;
                 float border=sign*w;
                 ribbon(border,border-sign*.173f,.022f,.022f,0xf1f0eb);
+#ifdef APEX_WEB_TRACK
+                bool gravel=!pitSide&&site.runoff&&paths[i].load>.22f&&paths[i].turn*sign<0;
+                ribbon(border,border+.74f*sign,.006f,.083f,i%2?0xf2eeee:0xd6353b,2);
+                ribbon(border+.74f*sign,border+1.02f*sign,.083f,.017f,i%2?0xf2eeee:0xd6353b,2);
+                ribbon(border+1.02f*sign,border+1.81f*sign,.017f,0,site.edge,5);
+                bool apron=pitSide||site.urban||(!site.runoff&&site.palms);
+                ribbon(border+1.81f*sign,border+6.45f*sign,0,-.07f,
+                    gravel?0xc8ad89:apron?0x696f79:grass,gravel?4:apron?5:3);
+#else
                 ribbon(border*.44f,border*.62f,.009f,.009f,0x40444c);
                 ribbon(border,border+.97f*sign,0,.056f,i%2?0xf2eeee:0xd6353b);
                 ribbon(border+.97f*sign,border+2.6f*sign,.056f,-.02f,0x317f75);
                 ribbon(border+2.6f*sign,border+6.45f*sign,-.02f,-.07f,0x656c74);
+#endif
                 bool bridge=t.id==3&&absf(s-4894)<100;
                 if(!bridge){
-                    ribbon(border+6.45f*sign,border+27*sign,-.07f,-.39f,grass);
+                    ribbon(border+6.45f*sign,border+27*sign,-.07f,-.39f,grass,3);
                     ribbon(border+27*sign,border+58*sign,-.39f,-7,grass);
                     ribbon(border+58*sign,border+148*sign,-7,-42,grass);
                 }
                 float wall=border+sign*(pitSide?10.f:5.2f);
-                ribbon(wall,wall,-.25f,1.06f,i%10<5?0xdbe1e8:mark);
+                ribbon(wall,wall,-.25f,1.06f,i%10<5?0xdbe1e8:mark,6);
                 ribbon(wall,wall+.41f*sign,1.06f,1.08f,0xedeff1);
                 if((c.theme==4||c.theme==1||absf(d)<265||i%67<16)&&!pitSide){
+#ifdef APEX_WEB_TRACK
+                    ribbon(wall,wall,1.08f,3.84f,0x54616d,7);
+#else
                     for(int k=0;k<4;k++)ribbon(wall,wall,1.44f+k*.61f,1.477f+k*.61f,0x586476);
+#endif
                     if(i%2==0){basis=orient(a.pos,a.dir);box({0,wall,2.23f},{.108f,.13f,3.31f},0x4f5963);}
                 }
             }
@@ -139,7 +198,7 @@ template<class Sink>struct World:Builder<Sink>{
                 basis=orient(a.pos,a.dir);float y=sign*(w+6.84f);
                 box({0,y,6.81f},{.179f,.19f,13.62f},0x818998);
                 box({0,y,13.52f},{.552f,3.5f,1.541f},0x495562);
-                box({-.292f,y,13.5f},{.113f,3.3f,1.364f},0xfff7da);
+                box({-.292f,y,13.5f},{.113f,3.3f,1.364f},surface(0xfff7da,9));
             }
         }
         // The grid and trackside installations follow each venue's own local tangent.
@@ -169,6 +228,9 @@ template<class Sink>struct World:Builder<Sink>{
             float s=36.f*i;
             basis=orient(t.point(s,-(w+9.2f)*side),t.at(s).dir);stands(-side);
         }
+#ifdef APEX_WEB_TRACK
+        decorate(t,site);
+#else
         // Keep props clear of other sections, particularly street-circuit hairpins.
         for(int i=0;i<N;i+=6){
             float s=t.step*i;
@@ -206,6 +268,7 @@ template<class Sink>struct World:Builder<Sink>{
             for(int i=0;i<8;i++)tube({0,0,5.f*i},{0,0,5.f*i+.79f},14.4f,13.6f,0xefd9b9,22);
             tube({0,0,40},{0,0,49},17,.08f,0xd7cebd,24);
         }
+#endif
     }
 };
 }

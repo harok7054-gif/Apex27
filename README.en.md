@@ -30,9 +30,16 @@ Keep the host tab in the foreground. Leaving as host ends the session. Guests wh
 | Call or cancel a pit stop | P | Pit |
 | Choose the next tyre | T | Compound button |
 | Camera | C | Cam |
+| Web graphics | F2 or FX | FX in the upper right |
 | Pause and restart in solo modes | Esc and R | Pause menu |
 
 Use **Settings** to change steering and assists. Schedule service before pit entry. The car follows the speed limit, stops for tyres and repairs, and rejoins the track. Soft tyres offer extra grip and wear fastest. Hard tyres last longest. Time attack laps with pit stops or heavy barrier impacts are ineligible.
+
+## Circuit lighting
+
+Open **FX** or press **F2** to try **Auto**, **Day**, **Sunset** and **Night** while driving. **Reset** restores the circuit preset and 100% shader intensity. The panel shows FPS, average and 95th-percentile frame times, render resolution and Eco status. The clock keeps running while the panel is open. These settings last until you reload the page.
+
+Each venue has its own scenery, from the Suzuka wheel to the floodlit Monaco tunnel. The buildings, terrain and lighting are artistic approximations. The web renderer uses procedural road wear, contact shadows, carbon weave, clearcoat reflections and filmic post-processing. [Scene notes and reproducible benchmarks (Korean)](Data/SCENES.md).
 
 ## Build and maintain
 
@@ -44,7 +51,7 @@ Use Python 3.7+, Zig 0.13.0 and Node.js 18+. Set `ZIG` to the Zig executable if 
 python Tools/release.py
 ```
 
-Review the changes and commit both HTML files alongside the source. Pushing to `main` publishes the `docs` directory to GitHub Pages. Use `node Tests/player.js` and `node Tests/online.js` for quick checks of the shipped build.
+Review the changes and commit both HTML files alongside the source. Pushing to `main` publishes the `docs` directory to GitHub Pages. Use `node Tests/player.js`, `node Tests/online.js` and `node Tests/graphics.js` for quick checks of the shipped build.
 
 The Unreal Engine 5.6 project shares the car geometry, simulation and single-player rules. On Windows with the UE C++ toolchain installed, run `.\Unreal.ps1 -Mode Check`, then `.\Unreal.ps1 -Mode Play`. Set `-EngineRoot` if needed. The PvP button opens the browser lobby. The native UE module, packaged builds and physical phone sensors still require device testing.
 

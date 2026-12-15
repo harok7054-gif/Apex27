@@ -1,3 +1,4 @@
+#define APEX_WEB_TRACK 1
 #include "Screens.h"
 #include "freestanding.h"
 using namespace apex;
@@ -13,8 +14,20 @@ struct Vertex {Vec p,n;U color;};
 struct VertexBuffer {
     Vertex v[850000];
     int count;
+    static U pack(U col){
+        return ((col&255)<<16)|(col&0xff00)|((col>>16)&255)|((col>>24)?(col&0xff000000):0xff000000);
+    }
+    // Ground ribbons reuse the normal slot for distance, lateral offset and rubber line.
+    void ribbon(Vec a,Vec b,Vec c,Vec d,Vec uv0,Vec uv1,float farLane,U col,U end){
+        if(count>849994){count=850001;return;}
+        Vertex x={a,uv0,pack(col)},y={b,uv1,pack(end)};
+        uv0.y=uv1.y=farLane;
+        Vertex z={c,uv1,pack(end)},l={d,uv0,pack(col)};
+        v[count++]=x;v[count++]=y;v[count++]=z;
+        v[count++]=z;v[count++]=l;v[count++]=x;
+    }
     void triangle(Vec a,Vec b,Vec c,Vec n,U col){
-        U packed=((col&255)<<16)|(col&0xff00)|(col>>16)|0xff000000;
+        U packed=pack(col);
         if(count>849997){count=850001;return;}
         v[count++]={a,n,packed};v[count++]={b,n,packed};v[count++]={c,n,packed};
     }
@@ -26,10 +39,12 @@ static Fingers fingers;
 static BrowserCanvas surface;
 static Save slots[2];
 static float feed[40+22*16+4*12];
+static float visuals[8+22*2+9];
 static char nameInput[32];
 #include "Multiplayer.inl"
 extern "C" {
 int bytes(){return sizeof(Save);}
+float* lighting(){return visuals;}
 Save* slot(int i){return &slots[i];}
 void initGame(int mask,int isTouch){
     game=Game{};game.restore(mask&1?&slots[0]:nullptr,mask&2?&slots[1]:nullptr);
@@ -79,6 +94,7 @@ int makeMesh(int model,int id,int tyre,int detail){
     if(model==1)world.trackMesh(game.race.track);
     if(model==2)world.buildCar(id,tyre,detail!=0,detail==0);
     if(model==3)world.separateWheel(id,tyre);
+    if(model==4)world.farCar(id);
     return buf.count;
 }
 float* frame(float dt,float steer,float gas,float brake,float boost,float tilt){
@@ -106,9 +122,24 @@ float* frame(float dt,float steer,float gas,float brake,float boost,float tilt){
     feed[32]=float(game.warning);feed[33]=float(c.stops);feed[34]=float(r.elapsed);
     feed[35]=float(a.minutes);feed[36]=c.energy;feed[37]=float(a.rivals);
     feed[38]=float(c.damage);feed[39]=float(game.touch);
+    const auto& t=r.track;
+    visuals[0]=(t.minX+t.maxX)*.5f;visuals[1]=(t.minY+t.maxY)*.5f;
+    visuals[2]=t.maxX-t.minX+520;visuals[3]=t.maxY-t.minY+520;
+    visuals[4]=t.width;visuals[5]=t.step;visuals[6]=t.length;visuals[7]=c.ay;
+    // Match the floodlight spacing and pit-straight override used by the static mesh.
+    const float lampArc=c.progress(t)/t.step;
+    int base=int(lampArc/18+.5f);
+    for(int k=-1;k<=1;k++){
+        int index=mod(base+k,(N+17)/18)*18;
+        float s=t.step*index,side=index%36==0?1.f:-1.f;
+        if(absf(delta(s,t.length))<t.span)side=-float(t.info().side);
+        Vec p=t.point(s,side*(t.width+6.84f),13.5f);
+        int j=52+3*(k+1);visuals[j]=p.x;visuals[j+1]=p.y;visuals[j+2]=p.z;
+    }
     for(int i=0;i<int(feed[9]);++i){
         idx=40+i*16;
         const Car& car=r.cars[i];
+        visuals[8+i*2]=car.ax;visuals[9+i*2]=car.speed;
         Pose p=studio?orient({0,0,0},{1,0,0}):vehiclePose(r.track,car);
         if(i==0){
             int saveIdx=idx;idx=40+22*16;

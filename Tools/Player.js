@@ -25,6 +25,7 @@ function localize(changed=false){
 }
  /*ROOM*/
  /*ONLINE*/
+ /*PANEL*/
 function fail(err){el('err').style.display='grid';el('err').textContent='APEX 27\n'+(err.message||err);console.error(err);}
 function resize(){
  const width=innerWidth,height=innerHeight;
@@ -48,26 +49,7 @@ const env={sine:Math.sin,cosine:Math.cos,angleOf:Math.atan2,
   ctx.font=(style===2?'italic 900 ':style===3?'bold ':style===1?'800 ':'600 ')+size+'px '+(style===3?'Consolas,monospace':style===2?'"Arial Black",Arial,sans-serif':'"Segoe UI",Arial,sans-serif');
   ctx.fillText(text,x,y+size*.015,max||1850);
  }};
-const vs=`#version 300 es
-precision highp float;
-layout(location=0) in vec3 aPos;
-layout(location=1) in vec3 aNorm;
-layout(location=2) in vec4 aCol;
-uniform vec3 eye;
-uniform mat3 view;
-uniform mat3 model;
-uniform vec3 origin;
-uniform vec2 lens;
-out vec3 P,N,C,local;
-out float depth;
-void main(){
- local=aPos;P=origin+model*aPos; N=model*aNorm; C=aCol.rgb;
- vec3 cam=(P-eye)*view;
- depth=cam.z;
- gl_Position=vec4(lens*cam.xy,1.00006*cam.z-.105,cam.z);
-}
-`;
-const fs=`/*FINISH*/`;
+/*RENDER*/
 // Weld normals only across shallow edges of the same material. Creases stay crisp.
 function smoothNormals(count){
  const f=new Float32Array(w.memory.buffer,w.mesh(),count*7),source=f.slice();
@@ -89,111 +71,6 @@ function smoothNormals(count){
    const d=Math.sqrt(x*x+y*y+z*z)||1;
    f[p]=x/d;f[p+1]=y/d;f[p+2]=z/d;
  }
-}
-function graphics(){
- const gl=world.getContext('webgl2',{antialias:true,alpha:true,powerPreference:'high-performance'});
- if(!gl)throw Error(lang('WebGL 2 초기화 실패. 브라우저의 그래픽 가속을 켠 뒤 다시 열어 주세요.','WebGL 2 is unavailable. Enable hardware acceleration and reload.'));
- const program=gl.createProgram();
- for(const [type,src] of [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]]){
-   const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);
-   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
-   gl.attachShader(program,s);
- }
- gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
- gl.useProgram(program);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);
- const loc={};for(const n of ['eye','view','model','origin','lens','isCar','scene','contact[0]','shadowCount'])loc[n]=gl.getUniformLocation(program,n);
- const unit=p=>{const d=Math.hypot(...p)||1;return p.map(x=>x/d);};
- const identity=[1,0,0,0,1,0,0,0,1];
- const models=new Map();
- function geometry(type,id=0,tyre=0,detail=0){
-   const count=w.makeMesh(type,id,tyre,detail);
-   if(count>850000||!count)throw Error('Mesh capacity: '+count);
-   if(type===3||(type===2&&detail))smoothNormals(count);
-   const buffer=gl.createBuffer(),vao=gl.createVertexArray();gl.bindVertexArray(vao);
-   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,ram.subarray(w.mesh(),w.mesh()+28*count),gl.STATIC_DRAW);
-   for(let i=0;i<3;i++){
-    gl.enableVertexAttribArray(i);
-    gl.vertexAttribPointer(i,i===2?4:3,i===2?gl.UNSIGNED_BYTE:gl.FLOAT,i===2,28,12*i);
-   }
-   if(type!==1)return {vao,buffer,count};
-   // Group triangles once. Mobile devices only submit the nearby visible parts of the track.
-   const bins=new Map(),pos=new Float32Array(w.memory.buffer,w.mesh(),count*7);
-   for(let i=0;i<count;i+=3){
-      const x=Math.floor(pos[i*7]/96),y=Math.floor(pos[i*7+1]/96);
-      const key=x*16384+y;
-      let b=bins.get(key);
-      if(!b){b={x:x*96+48,y:y*96+48,indices:[],r:0};bins.set(key,b);}
-      for(let j=i;j<i+3;j++){
-         const dx=pos[j*7]-b.x,dy=pos[j*7+1]-b.y;
-         b.r=Math.max(b.r,dx*dx+dy*dy);b.indices.push(j);
-      }
-   }
-   const chunks=[],indices=new Uint32Array(count);
-   let offset=0;
-   for(const b of bins.values()){
-      indices.set(b.indices,offset);
-      chunks.push({x:b.x,y:b.y,r:Math.sqrt(b.r)+8,start:offset*4,length:b.indices.length});
-      offset+=b.indices.length;
-   }
-   const index=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,index);
-   gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,indices,gl.STATIC_DRAW);
-   return {vao,buffer,count,index,chunks};
- }
- function draw(m,eye,f,r,lens){
-    gl.bindVertexArray(m.vao);
-    if(!m.chunks){gl.drawArrays(gl.TRIANGLES,0,m.count);return;}
-    for(const b of m.chunks){
-       const x=b.x-eye[0],y=b.y-eye[1],forward=x*f[0]+y*f[1],lateral=x*r[0]+y*r[1];
-       if(forward< -b.r-30||forward>1200+b.r||Math.abs(lateral)*lens>forward+b.r*(1+lens)+50)continue;
-       gl.drawElements(gl.TRIANGLES,b.length,gl.UNSIGNED_INT,b.start);
-    }
- }
- function dispose(m){if(m){gl.deleteBuffer(m.buffer);if(m.index)gl.deleteBuffer(m.index);gl.deleteVertexArray(m.vao);}}
- const shadows=new Float32Array(24);
- let prev=-99,track=null;
- return (data)=>{
-   const key=data[7],scene=key<0?-1:data[8];
-   if(prev!==key){
-     dispose(track);track=geometry(key<0?0:1);
-     for(const item of models.values())dispose(item);
-     models.clear();prev=key;
-     world.style.background=scene===1?'linear-gradient(#080e23,#273854 47%,#151c27)':scene===0?'linear-gradient(#1d3857,#aa8c8d 29%,#f9c18d 49%,#935c42)':
-      'linear-gradient(#265888,#83b6e2 25%,#d7e3ec 49%,#536953)';
-   }
-   gl.viewport(0,0,world.width,world.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-   const eye=data.subarray(0,3);
-   const f=unit(Array.from(data.subarray(3,6),(x,i)=>x-eye[i])),r=unit([-f[1],f[0],0]);
-   const u=[-f[2]*r[1],f[2]*r[0],f[0]*r[1]-f[1]*r[0]];
-   gl.uniform3fv(loc.eye,eye);gl.uniformMatrix3fv(loc.view,false,[...r,...u,...f]);
-   const lens=1/Math.tan(data[6]*Math.PI/360)*Math.min(1,1360/768*innerHeight/innerWidth);
-   gl.uniform2f(loc.lens,lens,lens*world.width/world.height);
-   let visible=0;
-   for(let j=0;j<data[9]&&visible<6;j++){
-     const p=40+j*16;
-     if(j>0&&(data[p+14]===0||Math.hypot(data[p]-eye[0],data[p+1]-eye[1])>90))continue;
-     const k=visible++*4;
-     shadows[k]=data[p];shadows[k+1]=data[p+1];shadows[k+2]=data[p+3];shadows[k+3]=data[p+4];
-   }
-   gl.uniform4fv(loc['contact[0]'],shadows);gl.uniform1i(loc.shadowCount,visible);
-   gl.uniform1f(loc.scene,scene);gl.uniform1f(loc.isCar,0);gl.uniform3f(loc.origin,0,0,0);
-   gl.uniformMatrix3fv(loc.model,false,identity);draw(track,eye,f,r,lens);gl.uniform1f(loc.isCar,1);
-   for(let j=0;j<data[9];j++){
-      let i=40+j*16,p=data.subarray(i,i+3);
-      if(data[i+14]===0&&j>0)continue;
-      if(j>0&&(Math.hypot(p[0]-eye[0],p[1]-eye[1])>540||(p[0]-eye[0])*f[0]+(p[1]-eye[1])*f[1]<-4))continue;
-      let id=data[i+12],compound=data[i+13],k=id*10+compound+(j===0?500:0);
-      if(!models.has(k))models.set(k,geometry(2,id,compound,j===0?1:0));
-      gl.uniform3fv(loc.origin,p);gl.uniformMatrix3fv(loc.model,false,data.subarray(i+3,i+12));
-      draw(models.get(k));
-   }
-   gl.uniform1f(loc.isCar,2);
-   for(let slot=0;slot<4;++slot){
-      let i=40+22*16+slot*12,k=1000+slot*3+data[53];
-      if(!models.has(k))models.set(k,geometry(3,slot,data[53],1));
-      gl.uniform3fv(loc.origin,data.subarray(i,i+3));
-      gl.uniformMatrix3fv(loc.model,false,data.subarray(i+3,i+12));draw(models.get(k));
-   }
- };
 }
 function load(){
  let mask=0;
@@ -330,7 +207,7 @@ function events(){
 }
 try{
  resize();w=new WebAssembly.Instance(new WebAssembly.Module(read64(gameBits)),{env}).exports;
- w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();online.init();
+ w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();scenePanel.bind();online.init();
  // Hidden tabs may suspend animation frames. Keep the host simulation running during brief focus changes.
  let hiddenAt=0;
  document.addEventListener('visibilitychange',()=>hiddenAt=document.hidden?performance.now():0);
@@ -343,15 +220,22 @@ try{
  },80);
  function loop(time){
   try{
-    let dt=Math.min(.5,Math.max(0,(time-last)/1000));last=time;
+    const frameTime=Math.max(0,(time-last)/1000),dt=Math.min(.5,frameTime);last=time;
     if(state&&state[10]===1){
-       slowFrames=dt>.047?slowFrames+1:0;stableFrames=dt<.022?stableFrames+1:0;
+       // React to sustained pressure. Exclude background suspension and one-off loading stalls.
+       if(!document.hidden&&dt>0&&dt<.14){
+          slowFrames=dt>.025?slowFrames+1:Math.max(0,slowFrames-2);
+          stableFrames=dt<.022?stableFrames+1:0;
+       }
+       if(slowFrames>10&&!scenePanel.reduced){scenePanel.reduced=true;slowFrames=0;}
        if(slowFrames>15&&renderScale>.65){renderScale=Math.max(.62,renderScale-.13);slowFrames=0;resize();}
+       if(stableFrames>240&&renderScale===1&&scenePanel.reduced){scenePanel.reduced=false;stableFrames=0;}
        if(stableFrames>240&&renderScale<1){renderScale=Math.min(1,renderScale+.10);stableFrames=0;resize();}
     }else if(renderScale!==1){renderScale=1;resize();}
     online.before(time);
     state=readState(online.inGame()&&!online.racing()?0:dt);
     online.after(time);store();audioUpdate(state);
+    scenePanel.stats(time,frameTime,state);
     render(state);
     ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,ui.width,ui.height);
     ctx.setTransform(rx*scale,0,0,ry*scale,dx*rx,dy*ry);
