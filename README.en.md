@@ -11,6 +11,12 @@ Race 24 courses on a desktop or a phone in landscape orientation. No account is 
 | Time attack | Set a flying lap or three-lap total. The local top ten tracks names, tyres and cars for each event. |
 | PvP | Cover the most distance before the timer expires. Invite 2–6 players including the host. |
 
+## Fullscreen on mobile
+
+Tap **Fullscreen** in portrait or **⛶** at the top right of the garage, race or PvP lobby. Tap again to exit. Rotate your phone manually if the browser cannot switch to landscape.
+
+If fullscreen is unavailable on iPhone, open the game in Safari, choose **Share → Add to Home Screen**, enable **Open as Web App** and launch the new icon.
+
 ## Start a private race
 
 1. Select **PvP**, choose a nickname, car, circuit, duration and tyre, then **Create room**.

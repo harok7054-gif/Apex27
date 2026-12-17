@@ -1,12 +1,17 @@
 <style>
-#sceneTools{position:fixed;inset:0;pointer-events:none;font:600 14px/1.35 system-ui,sans-serif}
+#sceneTools{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none;font:600 14px/1.35 system-ui,sans-serif}
 #sceneTools *{touch-action:manipulation}
+#pitwall[open]~#sceneTools,#editor[open]~#sceneTools{visibility:hidden}
 #sceneTools button,#sceneTools input,#sceneCard{pointer-events:auto}
 #sceneTools button{padding:0;min-width:0;margin:0;background:#1c273ad9;color:#e9f3fe;border:1px solid #41536b;border-radius:4px;display:inline-flex;justify-content:center;align-items:center;gap:5px;font:inherit}
 #sceneTools button:hover{border-color:#6bffdc}
 #sceneTools #fxToggle{position:absolute;color:#c1ffef;font-weight:800;font-style:italic;letter-spacing:1px}
+#sceneTools #fullScreen{position:absolute;color:#7ff6d9;background:#101c2fed;border-color:#477266;font-size:13px;font-weight:750;gap:8px}
+#sceneTools #fullScreen:hover{border-color:#6bffdc}
+#sceneTools #fullScreen[aria-pressed=true]{background:#49edc4;color:#08101c}
+#sceneTools #fullScreen[hidden],#fullScreen:not(.withText) span{display:none}
 #sceneTools button[aria-pressed=true],#sceneTools button[aria-expanded=true]{background:#49edc4;color:#08101c;border-color:#49edc4}
-#sceneCard{position:absolute;top:var(--start,72px);right:max(10px,env(safe-area-inset-right));padding:14px;background:#0b1322f7;color:#f4f7fb;border:1px solid #455670;border-top:3px solid #58f3d1;box-shadow:0 12px 34px #0007;width:min(302px,94vw);max-height:calc(100dvh - var(--start,72px) - 8px);overflow:auto}
+#sceneCard{position:absolute;top:var(--start,72px);right:10px;padding:14px;background:#0b1322f7;color:#f4f7fb;border:1px solid #455670;border-top:3px solid #58f3d1;box-shadow:0 12px 34px #0007;width:min(302px,94%);max-height:calc(100% - var(--start,72px) - 8px);overflow:auto;touch-action:pan-y}
 #sceneCard header,#sceneCard footer,#sceneCard label,#fxTimes{display:flex;align-items:center;gap:6px;justify-content:space-between}
 #sceneCard header{font-size:16px;margin-bottom:10px}
 #sceneCard #fxClose{width:28px;height:28px;font-size:19px}
@@ -18,8 +23,14 @@
 #sceneCard footer{font-size:12px;color:#96aacc;margin-top:7px}
 #sceneTools #fxReset{padding:6px 10px;font-size:13px}
 @media(max-height:520px){#sceneCard{padding:8px 12px}#sceneCard header{margin-bottom:5px}#sceneCard label,#sceneCard .legend{margin:6px 0 3px}}
+@media(orientation:portrait) and (pointer:coarse){
+ #sceneTools #fxToggle,#sceneCard{display:none}
+ #sceneTools #fullScreen{top:calc(50% + 64px)!important;right:50%!important;transform:translateX(50%);width:172px!important;height:50px!important;font-size:15px}
+ #sceneTools #fullScreen span{display:inline}
+}
 </style>
 <aside id="sceneTools">
+<button id="fullScreen" type="button" class="screenSwitch" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg><span></span></button>
 <button id="fxToggle" aria-expanded="false" aria-controls="sceneCard" title="Scene · F2"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>FX</button>
 <section id="sceneCard" hidden>
 <header><strong id="fxTitle">Scene</strong><button id="fxClose" aria-label="Close">×</button></header>

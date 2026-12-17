@@ -7,6 +7,7 @@ const decoder=new TextDecoder(), encoder=new TextEncoder();
 let w,ram,dx=0,dy=0,scale=1,rx=1,ry=1,state,tilt=0,neutral=null;
 let last=performance.now(),audio,engine=[],master,started=false,orientationReady=false;
 let renderScale=1,slowFrames=0,stableFrames=0;
+let safeFrame;
 const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let keys=new Set(),pressed=new Map();
 const params=new URLSearchParams(location.search);
@@ -22,19 +23,25 @@ function localize(changed=false){
  el('nameTitle').textContent=lang('타임어택 닉네임','Time attack nickname');
  el('nameSubmit').textContent=lang('적용','Apply');el('cancel').textContent=lang('취소','Cancel');
  el('rotate').textContent='APEX 27\n'+lang('가로로 돌려 주세요','Rotate your phone to landscape');
+ fullView.update();
 }
  /*ROOM*/
  /*ONLINE*/
  /*PANEL*/
+ /*FULLSCREEN*/
 function fail(err){el('err').style.display='grid';el('err').textContent='APEX 27\n'+(err.message||err);console.error(err);}
 function resize(){
  const width=innerWidth,height=innerHeight;
- scale=Math.min(width/1360,height/768);dx=(width-scale*1360)/2;dy=(height-scale*768)/2;
+ // Fill the display with the 3D world. The HUD and its touch targets share the unobstructed area.
+ safeFrame=el('sceneTools').getBoundingClientRect();
+ scale=Math.min(safeFrame.width/1360,safeFrame.height/768);
+ dx=safeFrame.left+(safeFrame.width-scale*1360)/2;dy=safeFrame.top+(safeFrame.height-scale*768)/2;
  const d=Math.min(devicePixelRatio||1,2),res=Math.min(d,Math.min(2060/width,1300/height));
  world.width=Math.max(1,Math.round(width*res*renderScale));world.height=Math.max(1,Math.round(height*res*renderScale));
  ui.width=Math.round(width*d);ui.height=Math.round(height*d);
  rx=ui.width/width;ry=ui.height/height;
  ctx.textBaseline='middle';ctx.lineCap='round';ctx.lineJoin='round';
+ scenePanel.layout();
 }
 function str(ptr){let i=ptr;while(ram[i]&&i-ptr<255)i++;return decoder.decode(ram.subarray(ptr,i));}
 const palette=new Map();
@@ -207,7 +214,7 @@ function events(){
 }
 try{
  resize();w=new WebAssembly.Instance(new WebAssembly.Module(read64(gameBits)),{env}).exports;
- w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();scenePanel.bind();online.init();
+ w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();scenePanel.bind();fullView.bind();online.init();
  // Hidden tabs may suspend animation frames. Keep the host simulation running during brief focus changes.
  let hiddenAt=0;
  document.addEventListener('visibilitychange',()=>hiddenAt=document.hidden?performance.now():0);

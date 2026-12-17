@@ -1,6 +1,9 @@
 <style>
 #pitwall{width:min(970px,96vw);padding:0;background:linear-gradient(120deg,#141e30,#0b111e);border:1px solid #33455e;border-top:4px solid #ff394f;max-height:95dvh;touch-action:pan-y;overflow:auto;color:#f6f8fc}
 #pitwall::backdrop{background:#030711bd;backdrop-filter:blur(6px)}
+#pitwall{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px);inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
+#pitwall #lobbyScreen{display:grid;place-items:center;min-width:38px;padding:6px;color:#70f4d3}
+@media(max-width:420px){#pitwall header{padding:8px;gap:6px}#pitwall header button{padding:5px 8px}#pitwall h1{font-size:19px;white-space:nowrap}}
 #pitwall *{touch-action:manipulation}
 #pitwall [hidden]{display:none!important}
 #pitwall header,#pitwall footer,.buttons,.racecode,.entrant,.gridtop{display:flex;align-items:center;gap:9px}
@@ -43,7 +46,7 @@
 #pitwall .buttons,#pitwall .racecode{margin:4px 0}#pitwall #how{margin-top:3px}}
 </style>
 <dialog id="pitwall" aria-labelledby="lobbyTitle">
-<header><h1>APEX <em>27</em> <span id="lobbyTitle">PvP</span></h1><button id="onlineLang"></button><button id="leave"></button></header>
+<header><h1>APEX <em>27</em> <span id="lobbyTitle">PvP</span></h1><button id="lobbyScreen" class="screenSwitch" type="button" hidden></button><button id="onlineLang"></button><button id="leave"></button></header>
 <main id="inside">
 <section>
 <div class="gridtop"><h2 id="configTitle"></h2><small id="phase"></small></div>

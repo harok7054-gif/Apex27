@@ -5,13 +5,23 @@ const scenePanel=(()=>{
  let frames=[],windowStart=0,lastPage='',showStudio=true;
  function layout(studio=showStudio){
     showStudio=studio;
-    const width=Math.max(30,Math.round((studio?84:68)*scale)),height=Math.max(26,Math.round((studio?46:56)*scale));
-    const top=Math.max(3,dy+(studio?53:50)*scale-height*.5);
-    const spare=dy>height+12||dx>width+9;
+    const screenButton=el('fullScreen'),x=dx-safeFrame.left,y=dy-safeFrame.top;
+    const topBar=y>=57,sideBar=!topBar&&x>=54;
+    // Use the letterbox when available. On compact screens the icon sits under Settings or Pause.
+    const size=topBar||sideBar?44:Math.min(52,Math.max(34,Math.round(56*scale)));
+    const fullWidth=topBar?155:size;
+    const fullRight=topBar||sideBar?7:x+(studio?38:361)*scale-(studio?0:size*.5);
+    const fullTop=topBar||sideBar?7:y+94*scale;
+    screenButton.classList.toggle('withText',topBar);
+    Object.assign(screenButton.style,{width:fullWidth+'px',height:size+'px',right:fullRight+'px',top:fullTop+'px'});
+    const width=topBar?76:sideBar?44:Math.max(30,Math.round((studio?84:68)*scale));
+    const height=topBar||sideBar?44:Math.max(26,Math.round((studio?46:56)*scale));
+    const top=topBar?7:sideBar?(screenButton.hidden?7:58):Math.max(3,y+(studio?53:50)*scale-height*.5);
+    const right=topBar?(screenButton.hidden?7:fullWidth+14):sideBar?7:x+(studio?494:415)*scale;
     tab.querySelector('svg').style.display=width<50?'none':'';
     tab.style.cssText='width:'+width+'px;height:'+height+'px;font-size:'+Math.max(11,Math.min(18,16*scale))+
-       'px;right:'+(spare?10:dx+(studio?494:415)*scale)+'px;top:'+(spare?9:top)+'px';
-    el('sceneTools').style.setProperty('--start',(spare?height+14:top+height+5)+'px');
+       'px;right:'+right+'px;top:'+top+'px';
+    el('sceneTools').style.setProperty('--start',(Math.max(top+height,screenButton.hidden?0:fullTop+size)+5)+'px');
  }
  function translate(){
     const labels={fxTitle:['장면 그래픽','Scene graphics'],fxDay:['조명 시간대','Time of day'],
@@ -47,7 +57,6 @@ const scenePanel=(()=>{
       }else if(el('sceneTools').contains(e.target)&&['Space','Enter'].includes(e.code))e.stopImmediatePropagation();
       else if(e.target===slider&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.code))e.stopImmediatePropagation();
     },true);
-    addEventListener('resize',()=>layout());
     document.addEventListener('visibilitychange',()=>{frames.length=0;windowStart=0;});
  }
  function stats(t,dt,data){

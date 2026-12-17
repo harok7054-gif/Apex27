@@ -3,11 +3,14 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#080d16"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="APEX 27">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>APEX 27 · World Series</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;touch-action:none}
 html,body,canvas{margin:0;position:fixed;inset:0;width:100%;height:100%;overflow:hidden}
 body{background:#080d16;color:white;font:16px system-ui,sans-serif}
+html:fullscreen{background:#080d16}
 #world{background:linear-gradient(#4882b4 0%,#90b7d6 28%,#f1dcbb 49%,#5d6055 80%)}
 #ui{outline:none}
 dialog{margin:auto;color:white;background:#101929;border:1px solid #526073;border-top:4px solid #fa3749;padding:30px;width:min(410px,96%);box-shadow:0 20px 90px #040911aa}
@@ -18,15 +21,23 @@ button+button{background:#2b3547}
 input{background:#fff;color:#151c25;width:100%;user-select:text;-webkit-user-select:text}
 #err,#rotate{display:none;position:fixed;inset:0;place-items:center;background:#0b111e;text-align:center;white-space:pre-wrap;line-height:1.7;padding:10%;font-size:17px}
 #tip{display:none;position:fixed;left:50%;bottom:16%;transform:translateX(-50%);padding:10px 15px;color:white;background:#132036;pointer-events:none}
+#screenNote{position:fixed;z-index:5;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#101b2efa;border:1px solid #41536b;border-top:3px solid #57efcb;border-radius:6px;color:#f4f7fb;width:min(90vw,430px);padding:12px 16px;font:600 14px/1.5 system-ui,sans-serif;white-space:pre-line;pointer-events:none}
+#screenNote:empty{display:none}
+.screenSwitch svg{flex:none;stroke:currentColor;stroke-width:2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.screenSwitch[aria-pressed="true"] .expand,.screenSwitch[aria-pressed="false"] .shrink{display:none}
 @media(orientation:portrait) and (pointer:coarse){#rotate{display:grid}}
 </style></head>
 <body><canvas id="world"></canvas><canvas id="ui" tabindex="0" aria-label="Apex 27 레이싱 게임"></canvas>
 <dialog id="editor"><form id="entry"><b id="nameTitle">타임어택 닉네임</b><br><input id="nick" autocomplete="off" maxlength="20" required placeholder="Nickname"><br>
 <button id="nameSubmit" type="submit">적용</button> <button type="button" id="cancel">취소</button></form></dialog>
 <div id="tip"></div><div id="rotate">APEX 27<br>가로로 돌려 주세요<br>Rotate your phone to landscape</div><div id="err"></div>
+<div id="screenNote" role="status" aria-live="polite"></div>
 <style>
 #pitwall{width:min(970px,96vw);padding:0;background:linear-gradient(120deg,#141e30,#0b111e);border:1px solid #33455e;border-top:4px solid #ff394f;max-height:95dvh;touch-action:pan-y;overflow:auto;color:#f6f8fc}
 #pitwall::backdrop{background:#030711bd;backdrop-filter:blur(6px)}
+#pitwall{max-width:calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right) - 12px);inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);max-height:calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 12px)}
+#pitwall #lobbyScreen{display:grid;place-items:center;min-width:38px;padding:6px;color:#70f4d3}
+@media(max-width:420px){#pitwall header{padding:8px;gap:6px}#pitwall header button{padding:5px 8px}#pitwall h1{font-size:19px;white-space:nowrap}}
 #pitwall *{touch-action:manipulation}
 #pitwall [hidden]{display:none!important}
 #pitwall header,#pitwall footer,.buttons,.racecode,.entrant,.gridtop{display:flex;align-items:center;gap:9px}
@@ -69,7 +80,7 @@ input{background:#fff;color:#151c25;width:100%;user-select:text;-webkit-user-sel
 #pitwall .buttons,#pitwall .racecode{margin:4px 0}#pitwall #how{margin-top:3px}}
 </style>
 <dialog id="pitwall" aria-labelledby="lobbyTitle">
-<header><h1>APEX <em>27</em> <span id="lobbyTitle">PvP</span></h1><button id="onlineLang"></button><button id="leave"></button></header>
+<header><h1>APEX <em>27</em> <span id="lobbyTitle">PvP</span></h1><button id="lobbyScreen" class="screenSwitch" type="button" hidden></button><button id="onlineLang"></button><button id="leave"></button></header>
 <main id="inside">
 <section>
 <div class="gridtop"><h2 id="configTitle"></h2><small id="phase"></small></div>
@@ -94,14 +105,19 @@ input{background:#fff;color:#151c25;width:100%;user-select:text;-webkit-user-sel
 </dialog>
 
 <style>
-#sceneTools{position:fixed;inset:0;pointer-events:none;font:600 14px/1.35 system-ui,sans-serif}
+#sceneTools{position:fixed;inset:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);pointer-events:none;font:600 14px/1.35 system-ui,sans-serif}
 #sceneTools *{touch-action:manipulation}
+#pitwall[open]~#sceneTools,#editor[open]~#sceneTools{visibility:hidden}
 #sceneTools button,#sceneTools input,#sceneCard{pointer-events:auto}
 #sceneTools button{padding:0;min-width:0;margin:0;background:#1c273ad9;color:#e9f3fe;border:1px solid #41536b;border-radius:4px;display:inline-flex;justify-content:center;align-items:center;gap:5px;font:inherit}
 #sceneTools button:hover{border-color:#6bffdc}
 #sceneTools #fxToggle{position:absolute;color:#c1ffef;font-weight:800;font-style:italic;letter-spacing:1px}
+#sceneTools #fullScreen{position:absolute;color:#7ff6d9;background:#101c2fed;border-color:#477266;font-size:13px;font-weight:750;gap:8px}
+#sceneTools #fullScreen:hover{border-color:#6bffdc}
+#sceneTools #fullScreen[aria-pressed=true]{background:#49edc4;color:#08101c}
+#sceneTools #fullScreen[hidden],#fullScreen:not(.withText) span{display:none}
 #sceneTools button[aria-pressed=true],#sceneTools button[aria-expanded=true]{background:#49edc4;color:#08101c;border-color:#49edc4}
-#sceneCard{position:absolute;top:var(--start,72px);right:max(10px,env(safe-area-inset-right));padding:14px;background:#0b1322f7;color:#f4f7fb;border:1px solid #455670;border-top:3px solid #58f3d1;box-shadow:0 12px 34px #0007;width:min(302px,94vw);max-height:calc(100dvh - var(--start,72px) - 8px);overflow:auto}
+#sceneCard{position:absolute;top:var(--start,72px);right:10px;padding:14px;background:#0b1322f7;color:#f4f7fb;border:1px solid #455670;border-top:3px solid #58f3d1;box-shadow:0 12px 34px #0007;width:min(302px,94%);max-height:calc(100% - var(--start,72px) - 8px);overflow:auto;touch-action:pan-y}
 #sceneCard header,#sceneCard footer,#sceneCard label,#fxTimes{display:flex;align-items:center;gap:6px;justify-content:space-between}
 #sceneCard header{font-size:16px;margin-bottom:10px}
 #sceneCard #fxClose{width:28px;height:28px;font-size:19px}
@@ -113,8 +129,14 @@ input{background:#fff;color:#151c25;width:100%;user-select:text;-webkit-user-sel
 #sceneCard footer{font-size:12px;color:#96aacc;margin-top:7px}
 #sceneTools #fxReset{padding:6px 10px;font-size:13px}
 @media(max-height:520px){#sceneCard{padding:8px 12px}#sceneCard header{margin-bottom:5px}#sceneCard label,#sceneCard .legend{margin:6px 0 3px}}
+@media(orientation:portrait) and (pointer:coarse){
+ #sceneTools #fxToggle,#sceneCard{display:none}
+ #sceneTools #fullScreen{top:calc(50% + 64px)!important;right:50%!important;transform:translateX(50%);width:172px!important;height:50px!important;font-size:15px}
+ #sceneTools #fullScreen span{display:inline}
+}
 </style>
 <aside id="sceneTools">
+<button id="fullScreen" type="button" class="screenSwitch" hidden><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/><path class="shrink" d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></svg><span></span></button>
 <button id="fxToggle" aria-expanded="false" aria-controls="sceneCard" title="Scene · F2"><svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2.4"/><circle cx="12" cy="15" r="2.4"/></svg>FX</button>
 <section id="sceneCard" hidden>
 <header><strong id="fxTitle">Scene</strong><button id="fxClose" aria-label="Close">×</button></header>
@@ -171,6 +193,7 @@ const decoder=new TextDecoder(), encoder=new TextEncoder();
 let w,ram,dx=0,dy=0,scale=1,rx=1,ry=1,state,tilt=0,neutral=null;
 let last=performance.now(),audio,engine=[],master,started=false,orientationReady=false;
 let renderScale=1,slowFrames=0,stableFrames=0;
+let safeFrame;
 const mobile=matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0;
 let keys=new Set(),pressed=new Map();
 const params=new URLSearchParams(location.search);
@@ -186,6 +209,7 @@ function localize(changed=false){
  el('nameTitle').textContent=lang('타임어택 닉네임','Time attack nickname');
  el('nameSubmit').textContent=lang('적용','Apply');el('cancel').textContent=lang('취소','Cancel');
  el('rotate').textContent='APEX 27\n'+lang('가로로 돌려 주세요','Rotate your phone to landscape');
+ fullView.update();
 }
  // Host-only lobby state machine. Commands are bound to the sending connection.
 // A revision represents exactly one combination of entrants and race options.
@@ -604,13 +628,23 @@ function interpolateFrame(a,b,t){
  let frames=[],windowStart=0,lastPage='',showStudio=true;
  function layout(studio=showStudio){
     showStudio=studio;
-    const width=Math.max(30,Math.round((studio?84:68)*scale)),height=Math.max(26,Math.round((studio?46:56)*scale));
-    const top=Math.max(3,dy+(studio?53:50)*scale-height*.5);
-    const spare=dy>height+12||dx>width+9;
+    const screenButton=el('fullScreen'),x=dx-safeFrame.left,y=dy-safeFrame.top;
+    const topBar=y>=57,sideBar=!topBar&&x>=54;
+    // Use the letterbox when available. On compact screens the icon sits under Settings or Pause.
+    const size=topBar||sideBar?44:Math.min(52,Math.max(34,Math.round(56*scale)));
+    const fullWidth=topBar?155:size;
+    const fullRight=topBar||sideBar?7:x+(studio?38:361)*scale-(studio?0:size*.5);
+    const fullTop=topBar||sideBar?7:y+94*scale;
+    screenButton.classList.toggle('withText',topBar);
+    Object.assign(screenButton.style,{width:fullWidth+'px',height:size+'px',right:fullRight+'px',top:fullTop+'px'});
+    const width=topBar?76:sideBar?44:Math.max(30,Math.round((studio?84:68)*scale));
+    const height=topBar||sideBar?44:Math.max(26,Math.round((studio?46:56)*scale));
+    const top=topBar?7:sideBar?(screenButton.hidden?7:58):Math.max(3,y+(studio?53:50)*scale-height*.5);
+    const right=topBar?(screenButton.hidden?7:fullWidth+14):sideBar?7:x+(studio?494:415)*scale;
     tab.querySelector('svg').style.display=width<50?'none':'';
     tab.style.cssText='width:'+width+'px;height:'+height+'px;font-size:'+Math.max(11,Math.min(18,16*scale))+
-       'px;right:'+(spare?10:dx+(studio?494:415)*scale)+'px;top:'+(spare?9:top)+'px';
-    el('sceneTools').style.setProperty('--start',(spare?height+14:top+height+5)+'px');
+       'px;right:'+right+'px;top:'+top+'px';
+    el('sceneTools').style.setProperty('--start',(Math.max(top+height,screenButton.hidden?0:fullTop+size)+5)+'px');
  }
  function translate(){
     const labels={fxTitle:['장면 그래픽','Scene graphics'],fxDay:['조명 시간대','Time of day'],
@@ -646,7 +680,6 @@ function interpolateFrame(a,b,t){
       }else if(el('sceneTools').contains(e.target)&&['Space','Enter'].includes(e.code))e.stopImmediatePropagation();
       else if(e.target===slider&&['ArrowRight','ArrowLeft','ArrowUp','ArrowDown'].includes(e.code))e.stopImmediatePropagation();
     },true);
-    addEventListener('resize',()=>layout());
     document.addEventListener('visibilitychange',()=>{frames.length=0;windowStart=0;});
  }
  function stats(t,dt,data){
@@ -669,15 +702,103 @@ function interpolateFrame(a,b,t){
  return api;
 })();
 
+ // Use the document so the 3D scene, touch HUD, editor and multiplayer dialog stay together.
+const fullView=(()=>{
+ const root=document.documentElement,button=el('fullScreen'),lobby=el('lobbyScreen'),note=el('screenNote');
+ const standalone=matchMedia('(display-mode: standalone)'),immersive=matchMedia('(display-mode: fullscreen)');
+ const active=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const standard=typeof root.requestFullscreen==='function'&&document.fullscreenEnabled!==false;
+ const legacy=typeof root.webkitRequestFullscreen==='function'&&document.webkitFullscreenEnabled!==false;
+ let noticeTimer,locked=false,wasActive=false;
+ function update(){
+    const on=active();
+    const title=on?lang('전체화면 종료','Exit fullscreen'):lang('전체화면','Fullscreen');
+    const installed=navigator.standalone||standalone.matches;
+    for(const control of [button,lobby]){
+       // An installed fullscreen app has no browser window to restore.
+       control.hidden=!on&&(immersive.matches||(installed&&!standard&&!legacy));
+       control.title=title;control.setAttribute('aria-label',title);
+       control.setAttribute('aria-pressed',String(on));
+    }
+    button.querySelector('span').textContent=title;
+ }
+ function help(exiting=false){
+    const apple=/iPhone|iPod|iPad/.test(navigator.userAgent)||
+        (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+    const text=exiting?lang('브라우저의 전체화면 종료 버튼을 사용하세요.','Use the browser’s exit fullscreen control.'):
+      apple?lang('전체화면을 사용할 수 없습니다. Safari에서 공유 → 홈 화면에 추가 → 웹 앱으로 열기를 켜고 홈 화면에서 실행하세요.',
+                 'Fullscreen unavailable. In Safari choose Share → Add to Home Screen, enable Open as Web App and launch from the Home Screen.'):
+      lang('전체화면이 차단되었거나 지원되지 않습니다. 브라우저에서 게임을 직접 열어 주세요. 휴대폰에서는 브라우저 메뉴의 홈 화면에 추가도 시도해 보세요.',
+           'Fullscreen is blocked or unavailable. Open the link in your browser. On mobile, try Add to Home screen from the browser menu.');
+    const dialog=el('pitwall');
+    (dialog.open?dialog:document.body).append(note);
+    note.textContent=text;clearTimeout(noticeTimer);
+    noticeTimer=setTimeout(()=>note.textContent='',8500);
+ }
+ function changed(){
+    const on=active();
+    if(on!==wasActive){
+       wasActive=on;
+       note.textContent='';
+       // Landscape is optional. A denied orientation lock must not cancel fullscreen.
+       if(on&&mobile&&screen.orientation?.lock){
+          try{
+             locked=true;
+             Promise.resolve(screen.orientation.lock('landscape')).catch(()=>{locked=false;});
+          }catch{locked=false;}
+       }else if(!on&&locked){
+          locked=false;
+          try{screen.orientation.unlock();}catch{}
+       }
+    }
+    update();resize();
+ }
+ async function toggle(){
+    const exiting=active();
+    try{
+       // The request must run synchronously in the tap handler, before any await.
+       if(exiting){
+          if(document.exitFullscreen)await document.exitFullscreen();
+          else await document.webkitExitFullscreen();
+       }else if(standard)await root.requestFullscreen({navigationUI:'hide'});
+       else if(legacy)await root.webkitRequestFullscreen();
+       else help();
+    }catch{help(exiting);}
+    if(!el('pitwall').open&&!el('editor').open)ui.focus({preventScroll:true});
+ }
+ function bind(){
+    lobby.append(button.querySelector('svg').cloneNode(true));
+    button.onclick=lobby.onclick=toggle;
+    document.addEventListener('fullscreenchange',changed);
+    document.addEventListener('webkitfullscreenchange',changed);
+    document.addEventListener('fullscreenerror',()=>help(active()));
+    document.addEventListener('webkitfullscreenerror',()=>help(active()));
+    immersive.addEventListener?.('change',changed);
+    standalone.addEventListener?.('change',changed);
+    window.addEventListener('pageshow',changed);
+    if((location.protocol==='https:'||location.protocol==='http:')&&!location.pathname.endsWith('/Apex27.html')){
+       for(const [rel,href] of [['manifest','./manifest.webmanifest'],['apple-touch-icon','./apex-192.png']]){
+          const link=document.createElement('link');link.rel=rel;link.href=href;document.head.append(link);
+       }
+    }
+    update();scenePanel.layout();
+ }
+ return {update,bind};
+})();
+
 function fail(err){el('err').style.display='grid';el('err').textContent='APEX 27\n'+(err.message||err);console.error(err);}
 function resize(){
  const width=innerWidth,height=innerHeight;
- scale=Math.min(width/1360,height/768);dx=(width-scale*1360)/2;dy=(height-scale*768)/2;
+ // Fill the display with the 3D world. The HUD and its touch targets share the unobstructed area.
+ safeFrame=el('sceneTools').getBoundingClientRect();
+ scale=Math.min(safeFrame.width/1360,safeFrame.height/768);
+ dx=safeFrame.left+(safeFrame.width-scale*1360)/2;dy=safeFrame.top+(safeFrame.height-scale*768)/2;
  const d=Math.min(devicePixelRatio||1,2),res=Math.min(d,Math.min(2060/width,1300/height));
  world.width=Math.max(1,Math.round(width*res*renderScale));world.height=Math.max(1,Math.round(height*res*renderScale));
  ui.width=Math.round(width*d);ui.height=Math.round(height*d);
  rx=ui.width/width;ry=ui.height/height;
  ctx.textBaseline='middle';ctx.lineCap='round';ctx.lineJoin='round';
+ scenePanel.layout();
 }
 function str(ptr){let i=ptr;while(ram[i]&&i-ptr<255)i++;return decoder.decode(ram.subarray(ptr,i));}
 const palette=new Map();
@@ -1707,7 +1828,7 @@ function events(){
 }
 try{
  resize();w=new WebAssembly.Instance(new WebAssembly.Module(read64(gameBits)),{env}).exports;
- w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();scenePanel.bind();online.init();
+ w.__wasm_call_ctors();ram=new Uint8Array(w.memory.buffer);load();const render=graphics();events();scenePanel.bind();fullView.bind();online.init();
  // Hidden tabs may suspend animation frames. Keep the host simulation running during brief focus changes.
  let hiddenAt=0;
  document.addEventListener('visibilitychange',()=>hiddenAt=document.hidden?performance.now():0);

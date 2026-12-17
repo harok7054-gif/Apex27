@@ -63,6 +63,12 @@
 
 ## 휴대폰에서 사용하기
 
+1. [게임](https://harok7054-gif.github.io/Apex27/?lang=ko)을 열고 세로 화면의 **전체화면** 또는 가로 화면 우측 상단의 **⛶**를 누른다. [브라우저의 전체화면 전환](https://developer.mozilla.org/en-US/docs/Web/API/Element/requestFullscreen)에는 직접 누르는 동작이 필요하다.
+2. 차고, 주행 중, PvP 대기실에서도 같은 아이콘을 사용할 수 있다. 전체화면에서 [가로 방향 고정](https://developer.mozilla.org/en-US/docs/Web/API/ScreenOrientation/lock)이 지원되지 않으면 기기를 직접 돌린다. 버튼을 다시 누르면 전체화면을 종료한다.
+3. 앱 안에서 링크를 열어 전체화면이 차단되면 기기의 브라우저에서 직접 연다. iPhone에서는 [Apple의 웹 앱 설치 안내](https://support.apple.com/ko-kr/guide/iphone/iphea86e5236/ios)에 따라 Safari의 **공유 → 홈 화면에 추가 → 웹 앱으로 열기**를 켜고 추가한다. Android에서는 브라우저 메뉴에서 **홈 화면에 추가**나 **앱 설치**를 선택할 수 있다.
+
+홈 화면 아이콘으로 실행하면 [웹 앱 표시 모드](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest/Reference/display)에 따라 브라우저 도구 모음 없이 열릴 수 있다. 상태 표시줄과 제스처 영역은 기기에 따라 남는다. 별도 앱으로 열린 경우 브라우저 탭과 저장한 기록이 분리될 수 있다. 설치된 앱의 전체화면은 기기의 홈 제스처로 나간다.
+
 휴대폰을 가로로 돌리고 **설정 → 조향 방식**에서 조이스틱·방향키·기기 기울기를 바꾼다. 가속과 조향을 서로 다른 손가락으로 조작할 수 있다. 가속과 부스트를 동시에 누르기 어려울 때는 부스트만 눌러도 된다. 기울기 모드에서는 편안한 자세에서 **기울기 보정**을 누른다. 센서가 없는 기기에서는 방향키를 함께 쓸 수 있다.
 
 브라우저 실행판은 별도 서버 없이 한 파일로 구성했다. 휴대폰의 파일 미리보기 앱에서는 스크립트가 실행되지 않을 수 있다. 그 경우 같은 HTML을 본인이 관리하는 HTTPS 환경에서 열거나 Android 빌드를 사용한다. 센서 입력은 보안 연결, 브라우저 권한과 기기 지원에 따라 달라진다. 일반 HTTP로 연결한 다른 기기에서는 조이스틱이나 방향키를 권장한다. 터치 버튼이 보이지 않으면 설정에서 터치를 켠다.
@@ -112,6 +118,7 @@ Unreal 버전은 프로젝트 저장 디렉터리의 `SaveGames/Apex27-0.sav`, `
 |`Tools/World.vert`, `Finish.frag`, `Grain.frag`|표면 재질, 러버, 차량 반사, 타이어와 접지 그림자|
 |`Tools/Air.glsl`, `Sky.frag`, `Sparks.vert`, `Post.frag`|대기 산란과 원경, 스파크, 블룸, 색상 변환과 속도 효과|
 |`Tools/ScenePanel.html`, `ScenePanel.js`|한영 그래픽 패널과 성능 수치|
+|`Tools/Fullscreen.js`, `docs/manifest.webmanifest`|모바일 웹 전체화면, 가로 전환, 홈 화면 실행 설정|
 |`Tools/Lobby.html`, `Online.js`, `Room.js`, `Multiplayer.inl`|초대, 준비 상태, 호스트 검증, WebRTC와 C++ 차량 상태 동기화|
 |`Data/circuits.json`, `Tools/routes.py`|좌표 데이터와 C++ 변환기|
 
@@ -125,6 +132,7 @@ python Tools/build.py
 node Tests/player.js
 node Tests/online.js
 node Tests/graphics.js
+node Tests/fullscreen.js
 python Tools/build.py --test
 zig c++ -std=c++20 -O2 -I Source/Apex27/Core Tests/native.cpp -o Tools/cache/native.exe
 .\Tools\cache\native.exe
@@ -133,6 +141,7 @@ zig c++ -std=c++20 -O2 -I Source/Apex27/Core Tests/native.cpp -o Tools/cache/nat
 - `Tests/player.js`는 배포 HTML에서 실제 WebAssembly를 읽어 메뉴 전환, 메시 좌표, 닉네임, 단일 랩 및 3랩, 재도전, 손상된 저장본 복구, 터치 페달과 시즌 재개를 검사한다.
 - `Tests/online.js`는 방 인원과 입력 검증, 설정 변경 후 재준비, 두 개의 독립적인 게임 인스턴스, 5분 대전, 피트, 순위, 기권, 6인 차량 상태를 확인한다. WebRTC 서비스는 실제 브라우저 두 곳에서 별도로 확인한다.
 - `Tests/graphics.js`는 두 HTML 사본과 24개 서킷의 노면 연결, 조명, 재질, 차량 메시를 확인한다. `--ref be75f56` 옵션을 추가하면 그래픽 변경 전의 입력 재생 결과와 비교한다.
+- `Tests/fullscreen.js`는 전체화면 API와 WebKit 동작을 모의해 진입·종료, 가로 고정 실패, 대기실, 미지원 안내를 시험하고 앱 아이콘 크기를 확인한다.
 - `Tests/drive.cpp`와 `Tests/drive.js`는 보조 조향·제동을 켜고 각 트랙에서 단독 완주, 피트 정비, AI 21대와 5분 주행을 수행한다. 바레인에서 10분과 20분도 검사한다. 결과는 `Tests/telemetry.json`에 기록한다.
 - `Tests/native.cpp`는 별도의 Windows C++ 실행 파일에서 물리, 충돌, 에너지, 순위표, 24라운드 진행과 지오메트리를 확인한다. Unreal 전용 모듈을 검증하는 시험은 별도로 필요하다.
 
